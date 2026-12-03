@@ -67,13 +67,24 @@ bindForm("partnerForm","PAR","Partner connection request",d=>["Name: "+d.name,"M
 }});
 function escapeHTML(v){const e=document.createElement("span");e.textContent=String(v);return e.innerHTML;}
 function drawPartnerCard(){
-  if(!window.partnerDetails)return null;
-  const d=window.partnerDetails,canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;const c=canvas.getContext("2d");
-  c.fillStyle="#fff";c.fillRect(0,0,1200,720);c.strokeStyle="#1769d2";c.lineWidth=12;c.strokeRect(12,12,1176,696);c.fillStyle="#1769d2";c.fillRect(12,12,1176,150);
-  c.fillStyle="#fff";c.font="bold 52px Arial";c.fillText("EMD PHARMA",65,85);c.font="24px Arial";c.fillText("EMERALD MEDICAL DISTRIBUTORS",65,125);
-  c.fillStyle="#1769d2";c.font="bold 30px Arial";c.fillText("BUSINESS CONNECTION CARD",65,220);
-  [["Name",d.name],["Mobile",d.phone],["Business",d.business],["Address",d.address],["PIN Code",d.pin],["Email",d.email||"Not provided"]].forEach(([k,v],i)=>{const y=290+i*58;c.fillStyle="#6b7b8d";c.font="22px Arial";c.fillText(k.toUpperCase(),65,y);c.fillStyle="#17251e";c.font="bold 27px Arial";c.fillText(String(v).slice(0,58),320,y);});
-  c.fillStyle="#1769d2";c.font="bold 24px Arial";c.fillText(window.partnerCardNo,65,660);c.fillStyle="#6b7b8d";c.font="16px Arial";c.fillText("Connection request only — not a supply authorisation",650,660);return canvas;
+ if(!window.partnerDetails)return null;
+ const d=window.partnerDetails,canvas=document.createElement("canvas");canvas.width=1200;canvas.height=760;const c=canvas.getContext("2d");
+ const round=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r);};
+ c.fillStyle="#eaf1fb";c.fillRect(0,0,1200,760);
+ const bg=c.createLinearGradient(35,35,1165,725);bg.addColorStop(0,"#ffffff");bg.addColorStop(1,"#f4f8ff");
+ round(24,24,1152,712,34);c.fillStyle=bg;c.fill();c.save();round(24,24,1152,712,34);c.clip();
+ const head=c.createLinearGradient(24,24,1176,240);head.addColorStop(0,"#0e3974");head.addColorStop(1,"#2878d5");c.fillStyle=head;c.fillRect(24,24,1152,210);
+ c.globalAlpha=.12;c.fillStyle="#fff";c.beginPath();c.arc(1080,75,190,0,Math.PI*2);c.fill();c.beginPath();c.arc(1010,220,110,0,Math.PI*2);c.fill();c.globalAlpha=1;
+ c.fillStyle="#fff";c.font="800 58px Arial";c.fillText("EMD PHARMA",78,112);c.font="22px Arial";c.fillText("EMERALD MEDICAL DISTRIBUTORS",82,155);
+ c.fillStyle="#dbeafe";c.font="bold 17px Arial";c.fillText("BUSINESS CONNECTION",82,195);
+ c.fillStyle="#183454";c.font="bold 27px Arial";c.fillText("PARTNER DETAILS",78,295);
+ c.fillStyle="#2878d5";c.fillRect(78,316,75,5);
+ const entries=[["FULL NAME",d.name],["MOBILE NUMBER",d.phone],["BUSINESS / STORE",d.business],["PIN CODE",d.pin],["BUSINESS ADDRESS",d.address],["EMAIL",d.email||"Not provided"]];
+ entries.forEach(([label,value],i)=>{const col=i%2,row=Math.floor(i/2),x=78+col*545,y=375+row*105;c.fillStyle="#71839a";c.font="bold 15px Arial";c.fillText(label,x,y);c.fillStyle="#152a45";c.font="bold 25px Arial";let text=String(value||"—");while(c.measureText(text).width>475&&text.length>5)text=text.slice(0,-4)+"…";c.fillText(text,x,y+39);});
+ c.strokeStyle="#d9e4f3";c.lineWidth=2;c.beginPath();c.moveTo(78,650);c.lineTo(1120,650);c.stroke();
+ c.fillStyle="#1769d2";c.font="bold 20px Arial";c.fillText(window.partnerCardNo,78,690);
+ c.fillStyle="#75869a";c.font="16px Arial";c.fillText("Connection request only · Not a supply authorisation",550,690);
+ c.restore();return canvas;
 }
 $("downloadPartnerCard")?.addEventListener("click",()=>{const c=drawPartnerCard();if(!c)return;const a=document.createElement("a");a.download=window.partnerCardNo+".png";a.href=c.toDataURL("image/png");a.click();});
 $("sharePartnerCard")?.addEventListener("click",()=>{const c=drawPartnerCard();if(!c)return;c.toBlob(async blob=>{const f=new File([blob],window.partnerCardNo+".png",{type:"image/png"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:"EMD PHARMA Connection Card"});}catch(e){}}else{$("downloadPartnerCard").click();}},"image/png");});
