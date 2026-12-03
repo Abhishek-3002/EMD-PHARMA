@@ -1,6 +1,6 @@
 // EMD PHARMA website interactions.
 // Add the official WhatsApp number below using country code, digits only (example: 91XXXXXXXXXX).
-const EMD_WHATSAPP_NUMBER = "";
+const EMD_WHATSAPP_NUMBER = "918000540156";
 
 const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
