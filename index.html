@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#087a55">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.json">
   <meta name="description" content="Emerald Medical Distributors — dependable pharmaceutical distribution and business support.">
   <title>EMD PHARMA | Emerald Medical Distributors</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +22,7 @@
       <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav id="mainNav">
         <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#why-us">Why EMD</a><a href="#join">Join EMD</a><a href="#contact">Contact</a>
-        <a class="nav-cta" href="#enquiry">Business Enquiry <span>↗</span></a>
+        <a href="#complaints">Complaints</a><a class="nav-cta" href="#enquiry">Business Enquiry <span>↗</span></a>
       </nav>
     </div>
   </header>
@@ -78,8 +79,10 @@
       </div>
     </div></section>
 
-    <section class="join-banner" id="join"><div class="container join-inner"><div><div class="section-kicker light">04 — GROW WITH EMD</div><h2>Let’s build a<br><em>strong connection.</em></h2><p>Are you a medical store or a business partner? Share your details and our team can connect with you.</p></div><a class="btn btn-white" href="#enquiry">Join EMD <span>↗</span></a><div class="banner-orb"></div></div></section>
+    <section class="join-banner" id="join"><div class="container join-inner"><div><div class="section-kicker light">04 — GROW WITH EMD</div><h2>Let’s build a<br><em>strong connection.</em></h2><p>Are you a medical store or a business partner? Share your details and our team can connect with you.</p></div><a class="btn btn-primary" href="#partner">Connect EMD <span>↗</span></a><div class="banner-orb"></div></div></section>
 
+
+    <section class="section partner-section" id="partner"><div class="container enquiry-grid"><div class="enquiry-copy"><div class="section-kicker">05 — EMD PARTNER CONNECT</div><h2>Connect with<br><em>EMD PHARMA.</em></h2><p>Medical stores and eligible business partners can submit their details. A connection card will be generated for sharing. This is a connection request, not a confirmation of supply or appointment.</p><div class="contact-mini"><span class="mini-icon">✚</span><div><small>PARTNER SUPPORT</small><strong>WhatsApp: 8000540156</strong></div></div></div><form class="enquiry-form" id="partnerForm"><div class="form-head"><strong>EMD Partner Registration</strong><span>Email is optional</span></div><div class="form-row"><label>Full name *<input name="name" required placeholder="Your full name"></label><label>Mobile number *<input name="phone" required inputmode="tel" pattern="[0-9+\\-\\s]{10,16}" placeholder="10-digit mobile"></label></div><label>Medical store / Business name *<input name="business" required placeholder="Business name"></label><label>Full address *<input name="address" required placeholder="Area, city, state"></label><div class="form-row"><label>PIN code *<input name="pin" required inputmode="numeric" pattern="[0-9]{6}" placeholder="6-digit PIN"></label><label>Email (optional)<input name="email" type="email" placeholder="Email address"></label></div><button class="btn btn-primary submit-btn" type="submit">Generate EMD Connect Card <span>↗</span></button><p class="form-disclaimer">Submitting details does not confirm a licence, appointment, product availability or supply.</p></form></div><div class="container" id="partnerCardWrap" hidden><div class="partner-card" id="partnerCard"><div class="partner-card-head"><span class="brand-mark">E</span><div><strong>EMD PHARMA</strong><small>EMERALD MEDICAL DISTRIBUTORS</small></div><span class="partner-chip">PARTNER CONNECT</span></div><h3>BUSINESS CONNECTION CARD</h3><div class="partner-card-grid" id="partnerCardDetails"></div><div class="partner-card-foot"><span id="partnerCardNumber"></span><span>Connection request · Not a supply authorisation</span></div></div><div class="card-actions"><button class="btn btn-primary" id="sharePartnerCard" type="button">Share Card</button><button class="btn btn-outline" id="downloadPartnerCard" type="button">Download Card</button><button class="btn btn-outline" id="sendPartnerWhatsApp" type="button">Send Details on WhatsApp</button></div></div></section>
     <section class="section enquiry-section" id="enquiry"><div class="container enquiry-grid">
       <div class="enquiry-copy"><div class="section-kicker">05 — BUSINESS ENQUIRY</div><h2>Tell us how<br>we can <em>connect.</em></h2><p>Fill in the form with your details. Your enquiry can be sent directly to the EMD PHARMA team on WhatsApp.</p><div class="contact-mini"><span class="mini-icon">✉</span><div><small>EMAIL</small><strong><a href="mailto:Emdpharmateam@gmail.com">Emdpharmateam@gmail.com</a></strong></div></div><div class="contact-mini"><span class="mini-icon">⌖</span><div><small>LOCATION</small><strong>Address to be updated</strong></div></div></div>
       <form class="enquiry-form" id="enquiryForm">
@@ -94,6 +97,9 @@
       </form>
     </div></section>
 
+
+    <section class="section support-section" id="complaints"><div class="container enquiry-grid"><div class="enquiry-copy"><div class="section-kicker">06 — SUPPORT DESK</div><h2>We’re here<br>to <em>listen.</em></h2><p>Use this form for website, communication or business-connection issues. Do not use it to report medicine side effects or urgent medical problems.</p></div><form class="enquiry-form" id="complaintForm"><div class="form-head"><strong>Complaint / Support Request</strong><span>WhatsApp submission</span></div><label>Your name *<input name="name" required></label><div class="form-row"><label>Mobile number *<input name="phone" required inputmode="tel"></label><label>Reference / Card number<input name="reference" placeholder="Optional"></label></div><label>Issue type *<select name="issue" required><option value="">Select issue</option><option>Website issue</option><option>Partner connection</option><option>Communication / follow-up</option><option>Other business support</option></select></label><label>Details *<textarea name="details" rows="3" required></textarea></label><button class="btn btn-primary submit-btn" type="submit">Send Support Request <span>↗</span></button></form></div></section>
+    <section class="section feedback-section" id="feedback"><div class="container enquiry-grid"><div class="enquiry-copy"><div class="section-kicker">07 — YOUR FEEDBACK</div><h2>Help us<br><em>improve.</em></h2><p>Share feedback about your experience connecting with EMD PHARMA.</p></div><form class="enquiry-form" id="feedbackForm"><div class="form-head"><strong>Feedback</strong><span>Quick response</span></div><label>Your name *<input name="name" required></label><label>Mobile number<input name="phone" inputmode="tel"></label><label>Rating *<select name="rating" required><option value="">Choose rating</option><option>5 - Excellent</option><option>4 - Very good</option><option>3 - Good</option><option>2 - Needs improvement</option><option>1 - Poor</option></select></label><label>Your feedback *<textarea name="feedback" rows="3" required></textarea></label><button class="btn btn-primary submit-btn" type="submit">Share Feedback <span>↗</span></button></form></div></section>
     <section class="faq-section section"><div class="container faq-grid"><div><div class="section-kicker">06 — FAQ</div><h2>Good to<br><em>know.</em></h2></div><div class="faq-list">
       <details><summary>How can I connect with EMD PHARMA?<span>+</span></summary><p>Use the business enquiry form on this website. Send your enquiry directly to our team on WhatsApp using the business enquiry form.</p></details>
       <details><summary>Can a medical store request a business connection?<span>+</span></summary><p>Yes. Select “Medical store connection” in the enquiry form and share your business details.</p></details>
@@ -105,7 +111,8 @@
   </main>
 
   <footer class="footer"><div class="container footer-main"><a class="brand brand-footer" href="#home"><span class="brand-mark">E</span><span class="brand-copy"><strong>EMD <b>PHARMA</b></strong><small>EMERALD MEDICAL DISTRIBUTORS</small></span></a><p>Building trust. Delivering care.<br>Professional distribution relationships.</p><div class="footer-links"><a href="#about">About</a><a href="#services">Services</a><a href="#join">Join EMD</a><a href="#enquiry">Enquiry</a></div></div><div class="container footer-bottom"><span>© <span id="year"></span> EMD PHARMA. All rights reserved.</span><span><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms & Conditions</a></span><span>Designed by FIXBYTE INDIA</span></div><p class="legal-note">Website information is for general business communication only. It does not constitute a claim of licensing, regulatory approval or authorization. All operations are subject to applicable laws and required permissions.</p></footer>
-  <a class="floating-contact" href="#enquiry" aria-label="Business enquiry">↗</a>
+  <a class="floating-contact" href="https://wa.me/918000540156" target="_blank" rel="noopener" aria-label="Chat with EMD PHARMA on WhatsApp">↗</a>
+  <button class="install-app" id="installApp" type="button" hidden>Install EMD App</button>
   <script src="script.js"></script>
 </body>
 </html>
