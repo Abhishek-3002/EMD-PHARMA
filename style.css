@@ -45,3 +45,31 @@
 .reveal-ready.revealed{opacity:1;transform:translateY(0)}
 .delivery-result a{display:inline-block;margin-top:8px;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal-ready{opacity:1;transform:none;transition:none}.btn,.policy-card{transition:none}}
+
+/* Refined premium connection card and clear status dialogs */
+.partner-card{position:relative;overflow:hidden;border:1px solid #d8e5f6;border-radius:24px;padding:0;background:linear-gradient(145deg,#fff,#f4f8ff);box-shadow:0 28px 75px #153d6b18}
+.partner-card:before{content:"";display:block;height:10px;background:linear-gradient(90deg,#123f7a,#3989e8,#9bc6fa)}
+.partner-card-head{padding:28px 30px 22px;border:0;background:linear-gradient(110deg,#f5f9ff,#fff)}
+.partner-card-head .brand-mark{width:54px;height:54px;border-radius:16px;background:linear-gradient(145deg,#2e83e6,#123f7a);box-shadow:0 8px 20px #1769d230}
+.partner-card-head strong{font-size:24px;letter-spacing:.02em}
+.partner-chip{background:#e6f1ff;color:#1559a4;border:1px solid #d1e4fb}
+.partner-card h3{margin:8px 30px 22px;font-size:13px;letter-spacing:.18em;color:#71839a}
+.partner-card-grid{margin:0 30px;padding:24px;border:1px solid #e1eaf5;border-radius:15px;background:#fff;grid-template-columns:1fr 1fr;gap:22px 28px}
+.partner-card-grid>div{padding-bottom:12px;border-bottom:1px solid #eef2f8}
+.partner-card-grid small{letter-spacing:.13em;color:#8292a7}
+.partner-card-grid strong{font-size:15px;color:#152a45}
+.partner-card-foot{margin:24px 30px 0;padding:17px 0 25px;border-top:1px solid #dfe8f4;color:#1769d2}
+.submission-dialog{border:1px solid #dce8f5;transition:border-color .2s,box-shadow .2s}
+.submission-dialog.status-success,.submission-dialog.status-available{border-top:7px solid #169b58;box-shadow:0 28px 90px #0b6b3c26}
+.submission-dialog.status-unavailable{border-top:7px solid #d83b3b;box-shadow:0 28px 90px #a91f1f24}
+.submission-dialog.status-success .submission-check,.submission-dialog.status-available .submission-check{background:#e6f7ed;color:#138348}
+.submission-dialog.status-unavailable .submission-check{background:#ffebeb;color:#c92f36}
+.submission-dialog.status-success .submission-reference,.submission-dialog.status-available .submission-reference{background:#f0fbf4;border-color:#9bd8b5}
+.submission-dialog.status-success .submission-reference strong,.submission-dialog.status-available .submission-reference strong{color:#12814a}
+.submission-dialog.status-unavailable .submission-reference{background:#fff4f4;border-color:#f0b0b0}
+.submission-dialog.status-unavailable .submission-reference strong{color:#c92f36}
+.submission-dialog.status-unavailable .submission-actions .btn-primary{background:#c92f36;box-shadow:0 10px 25px #c92f3626}
+.submission-dialog.status-available .submission-actions .btn-primary,.submission-dialog.status-success .submission-actions .btn-primary{background:#168b50;box-shadow:0 10px 25px #168b5026}
+.delivery-result.available{background:#eaf8ef;border:1px solid #b6e2c6;color:#14683c}
+.delivery-result.unavailable{background:#fff0f0;border:1px solid #efc0c0;color:#a52b32}
+@media(max-width:700px){.partner-card-head{padding:22px 18px 18px}.partner-card h3{margin:8px 18px 18px}.partner-card-grid{margin:0 18px;padding:18px;grid-template-columns:1fr}.partner-card-foot{margin:20px 18px 0}}
