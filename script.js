@@ -1,100 +1,96 @@
-// EMD PHARMA website interactions.
-// Add the official WhatsApp number below using country code, digits only (example: 91XXXXXXXXXX).
-const EMD_WHATSAPP_NUMBER = "918000540156";
+// EMD PHARMA website interactions
+const EMD_PHONE="918000540156";
+const EMD_EMAIL="Emdpharmateam@gmail.com";
+const $=id=>document.getElementById(id);
+const openWhatsApp=message=>window.open("https://wa.me/"+EMD_PHONE+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
+const makeId=prefix=>prefix+"-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+$("year").textContent=new Date().getFullYear();
 
-const menuToggle = document.getElementById("menuToggle");
-const mainNav = document.getElementById("mainNav");
-menuToggle?.addEventListener("click", () => {
-  const open = mainNav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-});
-mainNav?.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  mainNav.classList.remove("open");
-  menuToggle?.setAttribute("aria-expanded", "false");
-}));
-document.getElementById("year").textContent = new Date().getFullYear();
+const menuToggle=$("menuToggle"),mainNav=$("mainNav");
+menuToggle?.addEventListener("click",()=>{const open=mainNav.classList.toggle("open");menuToggle.setAttribute("aria-expanded",String(open));});
+mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mainNav.classList.remove("open");menuToggle?.setAttribute("aria-expanded","false");}));
 
-document.getElementById("enquiryForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  if (!/^[0-9]{10,15}$/.test(EMD_WHATSAPP_NUMBER)) {
-    document.getElementById("formSuccess").textContent =
-      "Form is ready. Add EMD_WHATSAPP_NUMBER in script.js to enable direct WhatsApp submission.";
-    return;
-  }
-  const data = new FormData(form);
-  const message = [
-    "Hello EMD PHARMA, I would like to make a business enquiry.",
-    `Name: ${data.get("name")}`,
-    `Mobile: ${data.get("phone")}`,
-    `Business: ${data.get("business")}`,
-    `Enquiry type: ${data.get("type")}`,
-    `Address/City: ${data.get("address") || "Not provided"}`,
-    `Message: ${data.get("message") || "Not provided"}`
-  ].join("\n");
-  window.open(`https://wa.me/${EMD_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-  document.getElementById("formSuccess").textContent = "Your WhatsApp enquiry has been prepared.";
-});
-
-
-const EMD_PHONE = "918000540156";
-const openWhatsApp = message => window.open(`https://wa.me/${EMD_PHONE}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
-const bindWhatsAppForm = (id, makeMessage) => {
-  document.getElementById(id)?.addEventListener("submit", event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form).entries());
-    openWhatsApp(makeMessage(data));
-    const button = form.querySelector('button[type="submit"]');
-    if (button) { const old = button.innerHTML; button.textContent = "WhatsApp opened"; setTimeout(() => button.innerHTML = old, 2200); }
-  });
-};
-let partnerDetails = null;
-let partnerCardNo = "";
-bindWhatsAppForm("complaintForm", d => ["EMD PHARMA — SUPPORT REQUEST",`Name: ${d.name}`,`Mobile: ${d.phone}`,`Reference: ${d.reference || "Not provided"}`,`Issue: ${d.issue}`,`Details: ${d.details}`].join("\n"));
-bindWhatsAppForm("feedbackForm", d => ["EMD PHARMA — FEEDBACK",`Name: ${d.name}`,`Mobile: ${d.phone || "Not provided"}`,`Rating: ${d.rating}`,`Feedback: ${d.feedback}`].join("\n"));
-document.getElementById("partnerForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  partnerDetails = Object.fromEntries(new FormData(form).entries());
-  partnerCardNo = "EMD-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + Math.random().toString(36).slice(2,8).toUpperCase();
-  const fields = [["Name",partnerDetails.name],["Mobile",partnerDetails.phone],["Business",partnerDetails.business],["Address",partnerDetails.address],["PIN Code",partnerDetails.pin],["Email",partnerDetails.email || "Not provided"]];
-  document.getElementById("partnerCardDetails").innerHTML = fields.map(([k,v]) => `<div><small>${k}</small><strong>${escapeCardText(v)}</strong></div>`).join("");
-  document.getElementById("partnerCardNumber").textContent = partnerCardNo;
-  document.getElementById("partnerCardWrap").hidden = false;
-  document.getElementById("partnerCardWrap").scrollIntoView({behavior:"smooth",block:"start"});
-});
-function escapeCardText(value) { const el=document.createElement("span"); el.textContent=String(value); return el.innerHTML; }
-function drawPartnerCard() {
-  const canvas=document.createElement("canvas"); canvas.width=1200; canvas.height=720;
-  const c=canvas.getContext("2d"); c.fillStyle="#fff"; c.fillRect(0,0,1200,720);
-  c.strokeStyle="#087a55"; c.lineWidth=12; c.strokeRect(12,12,1176,696);
-  c.fillStyle="#087a55"; c.fillRect(12,12,1176,150);
-  c.fillStyle="#fff"; c.font="bold 52px Arial"; c.fillText("EMD PHARMA",65,85);
-  c.font="24px Arial"; c.fillText("EMERALD MEDICAL DISTRIBUTORS",65,125);
-  c.fillStyle="#087a55"; c.font="bold 30px Arial"; c.fillText("BUSINESS CONNECTION CARD",65,220);
-  const labels=[["Name",partnerDetails.name],["Mobile",partnerDetails.phone],["Business",partnerDetails.business],["Address",partnerDetails.address],["PIN Code",partnerDetails.pin],["Email",partnerDetails.email||"Not provided"]];
-  let y=290; labels.forEach(([k,v])=>{c.fillStyle="#6b7b72";c.font="22px Arial";c.fillText(k.toUpperCase(),65,y);c.fillStyle="#17251e";c.font="bold 27px Arial";c.fillText(String(v).slice(0,58),320,y);y+=58;});
-  c.fillStyle="#087a55";c.font="bold 24px Arial";c.fillText(partnerCardNo,65,660);
-  c.fillStyle="#6b7b72";c.font="16px Arial";c.fillText("Connection request only — not a supply authorisation",650,660);
-  return canvas;
+// Every submitted form gets a unique reference and a five-second confirmation popup.
+let pendingSubmission=null, popupTimer=null, popupRemaining=5;
+function showSubmission({id,message,whatsapp,email=false}){
+  pendingSubmission={id,message,whatsapp};
+  $("submissionReference").textContent=id;
+  $("submissionMessage").textContent=message;
+  $("submissionWhatsApp").disabled=true;
+  $("submissionWhatsApp").textContent="Please wait 5 seconds…";
+  $("submissionEmail").hidden=!email;
+  $("submissionEmail").href="mailto:"+EMD_EMAIL+"?subject="+encodeURIComponent("EMD PHARMA Complaint "+id)+"&body="+encodeURIComponent(whatsapp);
+  popupRemaining=5;
+  $("submissionCountdown").textContent="WhatsApp option will be available in 5 seconds…";
+  $("submissionPopup").hidden=false;
+  $("submissionPopup").setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+  clearInterval(popupTimer);
+  popupTimer=setInterval(()=>{
+    popupRemaining--;
+    if(popupRemaining<=0){
+      clearInterval(popupTimer);
+      $("submissionCountdown").textContent="Your message is ready to share.";
+      $("submissionWhatsApp").disabled=false;
+      $("submissionWhatsApp").textContent="Share on WhatsApp ↗";
+    }else $("submissionCountdown").textContent="WhatsApp option will be available in "+popupRemaining+" seconds…";
+  },1000);
 }
-document.getElementById("downloadPartnerCard")?.addEventListener("click",()=>{if(!partnerDetails)return;const a=document.createElement("a");a.download=partnerCardNo+".png";a.href=drawPartnerCard().toDataURL("image/png");a.click();});
-document.getElementById("sharePartnerCard")?.addEventListener("click",async()=>{if(!partnerDetails)return;const canvas=drawPartnerCard();canvas.toBlob(async blob=>{const file=new File([blob],partnerCardNo+".png",{type:"image/png"});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"EMD PHARMA Connection Card"});}catch(e){}}else{const a=document.createElement("a");a.download=file.name;a.href=URL.createObjectURL(blob);a.click();URL.revokeObjectURL(a.href);}}, "image/png");});
-document.getElementById("sendPartnerWhatsApp")?.addEventListener("click",()=>{if(!partnerDetails)return;openWhatsApp(["EMD PHARMA — PARTNER CONNECTION",`Card No: ${partnerCardNo}`,...Object.entries(partnerDetails).map(([k,v])=>`${k}: ${v||"Not provided"}`)].join("\n"));});
-let installPrompt;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const b=document.getElementById("installApp");if(b)b.hidden=false;});
-document.getElementById("installApp")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installApp").hidden=true;});
-if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+function closeSubmission(){clearInterval(popupTimer);$("submissionPopup").hidden=true;$("submissionPopup").setAttribute("aria-hidden","true");document.body.style.overflow="";}
+$("closeSubmission")?.addEventListener("click",closeSubmission);
+$("submissionPopup")?.addEventListener("click",e=>{if(e.target===$("submissionPopup"))closeSubmission();});
+$("submissionWhatsApp")?.addEventListener("click",()=>{if(pendingSubmission&&!$("submissionWhatsApp").disabled)openWhatsApp(pendingSubmission.whatsapp);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSubmission();closeCareer();}});
 
-// Career form opens as a separate modal from the Career navigation link.
-const careerModal=document.getElementById("career");
-const careerLink=document.getElementById("careerNavLink");
-const closeCareer=()=>{if(careerModal){careerModal.hidden=true;careerModal.setAttribute("aria-hidden","true");document.body.style.overflow="";}};
-careerLink?.addEventListener("click",event=>{event.preventDefault();if(careerModal){careerModal.hidden=false;careerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";document.getElementById("careerTitle")?.scrollIntoView({block:"nearest"});document.getElementById("careerForm")?.querySelector("input")?.focus();}mainNav?.classList.remove("open");menuToggle?.setAttribute("aria-expanded","false");});
-document.getElementById("closeCareer")?.addEventListener("click",closeCareer);
-careerModal?.addEventListener("click",event=>{if(event.target===careerModal)closeCareer();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCareer();});
-bindWhatsAppForm("careerForm",d=>["EMD PHARMA — CAREER APPLICATION",`Name: ${d.name}`,`Mobile: ${d.phone}`,`Position: ${d.role}`,`Qualification: ${d.qualification}`,`Experience: ${d.experience||"Not provided"}`,`Preferred location: ${d.location}`,`Resume: ${d.resume||"Not provided"}`,`About: ${d.about||"Not provided"}`].join("\\n"));
+function bindForm(id,prefix,title,formatter,{email=false,after=null}={}){
+  $(id)?.addEventListener("submit",e=>{
+    e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
+    const d=Object.fromEntries(new FormData(form).entries()),ref=makeId(prefix);
+    const body=[title,"Reference ID: "+ref,...formatter(d)].join("\n");
+    after?.(d,ref);
+    showSubmission({id:ref,message:"Thank you. Your "+title.toLowerCase()+" has been prepared.",whatsapp:body,email});
+  });
+}
+bindForm("enquiryForm","ENQ","Business enquiry",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Type: "+d.type,"Address: "+(d.address||"Not provided"),"Message: "+(d.message||"Not provided")]);
+bindForm("complaintForm","CMP","Complaint / Support request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Reference: "+(d.reference||"Not provided"),"Issue: "+d.issue,"Details: "+d.details],{email:true});
+bindForm("feedbackForm","FDB","Customer feedback",d=>["Name: "+d.name,"Mobile: "+(d.phone||"Not provided"),"Rating: "+d.rating,"Feedback: "+d.feedback]);
+bindForm("careerForm","CAR","Career application",d=>["Name: "+d.name,"Mobile: "+d.phone,"Position: "+d.role,"Qualification: "+d.qualification,"Experience: "+(d.experience||"Not provided"),"Location: "+d.location,"Resume: "+(d.resume||"Not provided"),"About: "+(d.about||"Not provided")]);
+bindForm("partnerForm","PAR","Partner connection request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Address: "+d.address,"PIN: "+d.pin,"Email: "+(d.email||"Not provided")],{after:(d,ref)=>{
+  window.partnerDetails=d;window.partnerCardNo=ref;
+  const fields=[["Name",d.name],["Mobile",d.phone],["Business",d.business],["Address",d.address],["PIN Code",d.pin],["Email",d.email||"Not provided"]];
+  $("partnerCardDetails").innerHTML=fields.map(([k,v])=>"<div><small>"+k+"</small><strong>"+escapeHTML(v)+"</strong></div>").join("");
+  $("partnerCardNumber").textContent=ref;$("partnerCardWrap").hidden=false;
+}});
+function escapeHTML(v){const e=document.createElement("span");e.textContent=String(v);return e.innerHTML;}
+function drawPartnerCard(){
+  if(!window.partnerDetails)return null;
+  const d=window.partnerDetails,canvas=document.createElement("canvas");canvas.width=1200;canvas.height=720;const c=canvas.getContext("2d");
+  c.fillStyle="#fff";c.fillRect(0,0,1200,720);c.strokeStyle="#1769d2";c.lineWidth=12;c.strokeRect(12,12,1176,696);c.fillStyle="#1769d2";c.fillRect(12,12,1176,150);
+  c.fillStyle="#fff";c.font="bold 52px Arial";c.fillText("EMD PHARMA",65,85);c.font="24px Arial";c.fillText("EMERALD MEDICAL DISTRIBUTORS",65,125);
+  c.fillStyle="#1769d2";c.font="bold 30px Arial";c.fillText("BUSINESS CONNECTION CARD",65,220);
+  [["Name",d.name],["Mobile",d.phone],["Business",d.business],["Address",d.address],["PIN Code",d.pin],["Email",d.email||"Not provided"]].forEach(([k,v],i)=>{const y=290+i*58;c.fillStyle="#6b7b8d";c.font="22px Arial";c.fillText(k.toUpperCase(),65,y);c.fillStyle="#17251e";c.font="bold 27px Arial";c.fillText(String(v).slice(0,58),320,y);});
+  c.fillStyle="#1769d2";c.font="bold 24px Arial";c.fillText(window.partnerCardNo,65,660);c.fillStyle="#6b7b8d";c.font="16px Arial";c.fillText("Connection request only — not a supply authorisation",650,660);return canvas;
+}
+$("downloadPartnerCard")?.addEventListener("click",()=>{const c=drawPartnerCard();if(!c)return;const a=document.createElement("a");a.download=window.partnerCardNo+".png";a.href=c.toDataURL("image/png");a.click();});
+$("sharePartnerCard")?.addEventListener("click",()=>{const c=drawPartnerCard();if(!c)return;c.toBlob(async blob=>{const f=new File([blob],window.partnerCardNo+".png",{type:"image/png"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:"EMD PHARMA Connection Card"});}catch(e){}}else{$("downloadPartnerCard").click();}},"image/png");});
+$("sendPartnerWhatsApp")?.addEventListener("click",()=>{if(!window.partnerDetails)return;openWhatsApp(["EMD PHARMA — PARTNER CONNECTION","Card No: "+window.partnerCardNo,...Object.entries(window.partnerDetails).map(([k,v])=>k+": "+(v||"Not provided"))].join("\n"));});
+
+// Delivery checker uses a deliberately limited published PIN list; it does not infer exact road distance.
+const SERVICE_PINS=new Set(["334001","334002","334003","334004","334006","334021","334022","334023","334024","334201","334202","334301","334302","334303","334304","334305","334401","334402","334601","334602","334603","334604","334801","334803","334804","334808","331803"]);
+$("deliveryForm")?.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries()),pin=d.pin.trim(),village=d.village.trim();
+  const inZone=SERVICE_PINS.has(pin),box=$("deliveryResult");box.className="delivery-result show "+(inZone?"available":"unavailable");
+  box.innerHTML=inZone?"<strong>Likely serviceable — confirmation required</strong>"+escapeHTML(village)+", PIN "+pin+" is in our preliminary Bikaner-area PIN list. Please share your address with EMD for route confirmation.":"<strong>Delivery is not available here yet</strong>"+escapeHTML(village)+", PIN "+pin+" is not currently in our listed service area. We will try to expand to your location soon. Thank you.";
+  const ref=makeId("DLV"),msg=["EMD PHARMA — DELIVERY AREA CHECK","Reference ID: "+ref,"Village/Town: "+village,"PIN: "+pin,"Preliminary status: "+(inZone?"Likely serviceable; confirm route":"Not currently listed")].join("\n");
+  showSubmission({id:ref,message:"Your delivery-area check is complete. Please share the result with our team for confirmation.",whatsapp:msg});
+});
+
+// Career modal
+const careerModal=$("career");
+function closeCareer(){if(careerModal){careerModal.hidden=true;careerModal.setAttribute("aria-hidden","true");document.body.style.overflow="";}}
+$("careerNavLink")?.addEventListener("click",e=>{e.preventDefault();careerModal.hidden=false;careerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("careerForm")?.querySelector("input")?.focus();mainNav?.classList.remove("open");});
+$("closeCareer")?.addEventListener("click",closeCareer);
+careerModal?.addEventListener("click",e=>{if(e.target===careerModal)closeCareer();});
+let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=$("installApp");if(b)b.hidden=false;});
+$("installApp")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installApp").hidden=true;});
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
