@@ -23,7 +23,7 @@ function showSubmission({id,message,whatsapp,email=false,status="success",headin
   $("submissionWhatsApp").disabled=true;
   $("submissionWhatsApp").textContent="Please wait 5 seconds…";
   $("submissionEmail").hidden=true;
-  $("submissionEmail").href="mailto:"+EMD_EMAIL+"?subject="+encodeURIComponent("EMD PHARMA Complaint "+id)+"&body="+encodeURIComponent(whatsapp);
+  $("submissionEmail").href="https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(EMD_EMAIL)+"&su="+encodeURIComponent("EMD PHARMA Complaint "+id)+"&body="+encodeURIComponent(whatsapp);
   popupRemaining=5;
   $("submissionCountdown").textContent="WhatsApp option will be available in 5 seconds…";
   $("submissionPopup").hidden=false;
