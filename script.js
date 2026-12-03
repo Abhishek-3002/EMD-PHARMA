@@ -88,3 +88,13 @@ document.getElementById("sendPartnerWhatsApp")?.addEventListener("click",()=>{if
 let installPrompt;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;const b=document.getElementById("installApp");if(b)b.hidden=false;});
 document.getElementById("installApp")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;document.getElementById("installApp").hidden=true;});
 if("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+// Career form opens as a separate modal from the Career navigation link.
+const careerModal=document.getElementById("career");
+const careerLink=document.getElementById("careerNavLink");
+const closeCareer=()=>{if(careerModal){careerModal.hidden=true;careerModal.setAttribute("aria-hidden","true");document.body.style.overflow="";}};
+careerLink?.addEventListener("click",event=>{event.preventDefault();if(careerModal){careerModal.hidden=false;careerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";document.getElementById("careerTitle")?.scrollIntoView({block:"nearest"});document.getElementById("careerForm")?.querySelector("input")?.focus();}mainNav?.classList.remove("open");menuToggle?.setAttribute("aria-expanded","false");});
+document.getElementById("closeCareer")?.addEventListener("click",closeCareer);
+careerModal?.addEventListener("click",event=>{if(event.target===careerModal)closeCareer();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeCareer();});
+bindWhatsAppForm("careerForm",d=>["EMD PHARMA — CAREER APPLICATION",`Name: ${d.name}`,`Mobile: ${d.phone}`,`Position: ${d.role}`,`Qualification: ${d.qualification}`,`Experience: ${d.experience||"Not provided"}`,`Preferred location: ${d.location}`,`Resume: ${d.resume||"Not provided"}`,`About: ${d.about||"Not provided"}`].join("\\n"));
