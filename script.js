@@ -13,12 +13,12 @@ mainNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mainNa
 // Every submitted form gets a unique reference and a five-second confirmation popup.
 let pendingSubmission=null, popupTimer=null, popupRemaining=5;
 function showSubmission({id,message,whatsapp,email=false}){
-  pendingSubmission={id,message,whatsapp};
+  pendingSubmission={id,message,whatsapp,email};
   $("submissionReference").textContent=id;
   $("submissionMessage").textContent=message;
   $("submissionWhatsApp").disabled=true;
   $("submissionWhatsApp").textContent="Please wait 5 seconds…";
-  $("submissionEmail").hidden=!email;
+  $("submissionEmail").hidden=true;
   $("submissionEmail").href="mailto:"+EMD_EMAIL+"?subject="+encodeURIComponent("EMD PHARMA Complaint "+id)+"&body="+encodeURIComponent(whatsapp);
   popupRemaining=5;
   $("submissionCountdown").textContent="WhatsApp option will be available in 5 seconds…";
@@ -32,7 +32,7 @@ function showSubmission({id,message,whatsapp,email=false}){
       clearInterval(popupTimer);
       $("submissionCountdown").textContent="Your message is ready to share.";
       $("submissionWhatsApp").disabled=false;
-      $("submissionWhatsApp").textContent="Share on WhatsApp ↗";
+      $("submissionWhatsApp").textContent="Share on WhatsApp ↗";if(pendingSubmission.email)$("submissionEmail").hidden=false;
     }else $("submissionCountdown").textContent="WhatsApp option will be available in "+popupRemaining+" seconds…";
   },1000);
 }
@@ -80,7 +80,8 @@ const SERVICE_PINS=new Set(["334001","334002","334003","334004","334006","334021
 $("deliveryForm")?.addEventListener("submit",e=>{
   e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries()),pin=d.pin.trim(),village=d.village.trim();
   const inZone=SERVICE_PINS.has(pin),box=$("deliveryResult");box.className="delivery-result show "+(inZone?"available":"unavailable");
-  box.innerHTML=inZone?"<strong>Likely serviceable — confirmation required</strong>"+escapeHTML(village)+", PIN "+pin+" is in our preliminary Bikaner-area PIN list. Please share your address with EMD for route confirmation.":"<strong>Delivery is not available here yet</strong>"+escapeHTML(village)+", PIN "+pin+" is not currently in our listed service area. We will try to expand to your location soon. Thank you.";
+  const mapUrl="https://www.google.com/maps/dir/Bikaner,+Rajasthan/"+encodeURIComponent(village+", Rajasthan "+pin);
+  box.innerHTML=(inZone?"<strong>Likely serviceable — confirmation required</strong>"+escapeHTML(village)+", PIN "+pin+" is in our preliminary Bikaner-area PIN list. Please share your address with EMD for route confirmation.":"<strong>Delivery is not available here yet</strong>"+escapeHTML(village)+", PIN "+pin+" is not currently in our listed service area. We will try to expand to your location soon. Thank you.")+"<br><a target='_blank' rel='noopener' href='"+mapUrl+"'>View route from Bikaner on Google Maps ↗</a>";
   const ref=makeId("DLV"),msg=["EMD PHARMA — DELIVERY AREA CHECK","Reference ID: "+ref,"Village/Town: "+village,"PIN: "+pin,"Preliminary status: "+(inZone?"Likely serviceable; confirm route":"Not currently listed")].join("\n");
   showSubmission({id:ref,message:"Your delivery-area check is complete. Please share the result with our team for confirmation.",whatsapp:msg});
 });
@@ -91,6 +92,13 @@ function closeCareer(){if(careerModal){careerModal.hidden=true;careerModal.setAt
 $("careerNavLink")?.addEventListener("click",e=>{e.preventDefault();careerModal.hidden=false;careerModal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";$("careerForm")?.querySelector("input")?.focus();mainNav?.classList.remove("open");});
 $("closeCareer")?.addEventListener("click",closeCareer);
 careerModal?.addEventListener("click",e=>{if(e.target===careerModal)closeCareer();});
+// Subtle reveal-on-scroll motion for section content.
+const revealTargets=document.querySelectorAll(".section,.join-banner,.contact-section,.trust-strip");
+revealTargets.forEach(el=>el.classList.add("reveal-ready"));
+if("IntersectionObserver" in window){
+ const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("revealed");revealObserver.unobserve(entry.target);}}),{threshold:.08});
+ revealTargets.forEach(el=>revealObserver.observe(el));
+}else revealTargets.forEach(el=>el.classList.add("revealed"));
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=$("installApp");if(b)b.hidden=false;});
 $("installApp")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installApp").hidden=true;});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
