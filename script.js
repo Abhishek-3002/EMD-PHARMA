@@ -1,5 +1,5 @@
 // EMD PHARMA website interactions
-const EMD_PHONE="918000540156";
+const EMD_PHONE="917357204736";
 const EMD_EMAIL="Emdpharmateam@gmail.com";
 const $=id=>document.getElementById(id);
 const openWhatsApp=message=>window.open("https://wa.me/"+EMD_PHONE+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");
