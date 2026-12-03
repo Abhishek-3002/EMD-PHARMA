@@ -76,3 +76,12 @@
 
 .submission-dialog.status-unavailable .submission-check{font-size:0}
 .submission-dialog.status-unavailable .submission-check:before{content:"!";font-size:28px;font-weight:900}
+
+
+/* Official EMD PHARMA logo — used consistently across the site */
+.brand-logo{display:block;width:205px;height:58px;object-fit:contain;object-position:left center}
+.brand-footer .brand-logo{width:220px;height:66px}
+.hero-brand-logo{display:block;width:180px;height:82px;object-fit:contain;background:#fff;border-radius:10px;padding:7px}
+.partner-brand-logo{display:block;width:210px;height:78px;object-fit:contain;object-position:left center}
+.partner-card-head{gap:18px}
+@media(max-width:700px){.brand-logo{width:168px;height:50px}.brand-footer .brand-logo{width:190px;height:58px}.hero-brand-logo{width:155px;height:70px}.partner-brand-logo{width:170px;height:66px}}
