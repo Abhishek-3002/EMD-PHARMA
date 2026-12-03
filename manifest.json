@@ -1,0 +1,10 @@
+{
+  "name": "EMD PHARMA — Emerald Medical Distributors",
+  "short_name": "EMD PHARMA",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "description": "EMD PHARMA business connection and support website",
+  "icons": []
+}
