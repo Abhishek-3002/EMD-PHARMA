@@ -10,7 +10,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="assets/emd-pharma-logo.svg">\n  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="assets/emd-pharma-logo.svg">\n
+  <style>
+    .emd-hero-video{position:relative;width:100%;height:clamp(390px,48vw,590px);overflow:hidden;border-radius:30px;background:#071b15;box-shadow:0 28px 70px rgba(9,45,31,.18);isolation:isolate}
+    .emd-hero-video video{width:100%;height:100%;display:block;object-fit:cover}
+    .emd-video-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02) 45%,rgba(0,0,0,.58) 100%);pointer-events:none}
+    .emd-video-caption{position:absolute;left:24px;bottom:25px;display:flex;align-items:center;gap:12px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+    .emd-video-mark{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(255,255,255,.72);border-radius:14px;font:800 15px Manrope,sans-serif;letter-spacing:-1px}
+    .emd-video-caption strong,.emd-video-caption small{display:block}
+    .emd-video-caption strong{font:800 14px Manrope,sans-serif;letter-spacing:.08em}
+    .emd-video-caption small{margin-top:3px;font:600 9px "DM Sans",sans-serif;letter-spacing:.13em;opacity:.88}
+    .emd-video-sound{position:absolute;right:18px;bottom:20px;border:1px solid rgba(255,255,255,.6);border-radius:999px;background:rgba(7,28,21,.62);backdrop-filter:blur(12px);color:#fff;padding:11px 16px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+    .emd-video-sound:hover{background:rgba(7,28,21,.86)}
+    @media(max-width:760px){.emd-hero-video{height:min(112vw,520px);min-height:360px;border-radius:22px}.emd-video-caption{left:16px;bottom:18px}.emd-video-sound{right:12px;bottom:13px;padding:10px 13px}}
+  </style>
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="topbar"><div class="container topbar-inner"><span>Emerald Medical Distributors</span><span class="topbar-contact"><a href="tel:8000540156">Call: 8000540156</a><span aria-hidden="true"> · </span><a href="https://wa.me/917357204736" target="_blank" rel="noopener">WhatsApp: 7357204736</a></span></div></div>
@@ -37,13 +52,27 @@
           <div class="hero-actions"><a class="btn btn-primary" href="#enquiry">Connect with EMD <span>→</span></a><a class="btn btn-outline" href="#about">Discover EMD</a></div>
           <div class="hero-note"><span class="note-icon">✳</span><span>Relationships that support better healthcare access.</span></div>
         </div>
-        <div class="hero-art" aria-label="Abstract emerald healthcare illustration">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="glass-card card-back"><span class="tiny-label">OUR COMMITMENT</span><div class="mini-line"></div><div class="mini-line short"></div><div class="mini-pill">Trust · Service · Care</div></div>
-          <div class="medical-symbol"><span></span><i></i></div>
-          <div class="glass-card card-front"><img class="hero-brand-logo" src="assets/emd-pharma-logo.svg" alt="EMD PHARMA — Emerald Medical Distributors"><div class="status-dot"></div></div>
-          <div class="floating-leaf leaf-a">✦</div><div class="floating-leaf leaf-b">✧</div>
+        <div class="emd-hero-video" aria-label="EMD PHARMA brand video">
+          <video id="emdBrandVideo" autoplay muted loop playsinline preload="metadata">
+            <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MTkETu8GmmNvlbdXfFTgM5OVuq/f509f031-f6dc-4831-afa9-4f9e443fa75c.mp4" type="video/mp4">
+          </video>
+          <div class="emd-video-shade"></div>
+          <div class="emd-video-caption"><span class="emd-video-mark">EMD</span><span><strong>EMD PHARMA</strong><small>EMERALD MEDICAL DISTRIBUTORS</small></span></div>
+          <button class="emd-video-sound" id="emdVideoSound" type="button" aria-pressed="false">▶ Enable sound</button>
         </div>
+        <script>
+          (() => {
+            const video = document.getElementById('emdBrandVideo');
+            const sound = document.getElementById('emdVideoSound');
+            if (!video || !sound) return;
+            sound.addEventListener('click', () => {
+              video.muted = !video.muted;
+              sound.textContent = video.muted ? '▶ Enable sound' : '♪ Sound on';
+              sound.setAttribute('aria-pressed', String(!video.muted));
+              if (!video.muted) video.play().catch(() => {});
+            });
+          })();
+        </script>
       </div>
       <div class="container hero-bottom"><span>01 / A PARTNER YOU CAN CONNECT WITH</span><span class="scroll-cue">SCROLL TO EXPLORE <b>↓</b></span></div>
     </section>
