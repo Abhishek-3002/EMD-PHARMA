@@ -13,18 +13,32 @@ async function requireAdmin(){
  if(profileError||profile?.role!=="admin"){await supabase.auth.signOut();return false;}
  showApp(user);await loadOverview();return true;
 }
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("loginButton"),err=$("loginError");btn.disabled=true;btn.textContent="Verifying…";err.textContent="";
+let otpEmail="",otpTimer=null,otpSeconds=0;
+function otpCountdown(){clearInterval(otpTimer);otpSeconds=60;const b=$("resendOtpButton");b.disabled=true;const tick=()=>{b.textContent=otpSeconds>0?("Resend OTP in "+otpSeconds+"s"):"Resend OTP";b.disabled=otpSeconds>0;if(otpSeconds<=0){clearInterval(otpTimer);return;}otpSeconds--;};tick();otpTimer=setInterval(tick,1000);}
+async function sendLoginOtp(){
+ const email=$("loginEmail").value.trim().toLowerCase(),btn=$("sendOtpButton"),err=$("loginError");
+ if(!email)return;btn.disabled=true;btn.textContent="Sending OTP…";err.textContent="";
  try{
-  const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value.trim(),password:$("loginPassword").value});
-  if(error)throw error;
+  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  if(error)throw error;otpEmail=email;$("otpSentTo").textContent="A verification code has been sent to "+email+". Check your inbox and spam folder.";$("emailStep").hidden=true;$("otpStep").hidden=false;$("loginOtp").focus();otpCountdown();
+ }catch(error){err.textContent=error.message||"Could not send OTP. Please try again.";}
+ finally{btn.disabled=false;btn.innerHTML='Send login OTP <span>→</span>';}
+}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();await sendLoginOtp();});
+$("verifyOtpButton").addEventListener("click",async()=>{
+ const btn=$("verifyOtpButton"),err=$("loginError"),token=$("loginOtp").value.trim();if(!token)return;
+ btn.disabled=true;btn.textContent="Verifying…";err.textContent="";
+ try{
+  const {data,error}=await supabase.auth.verifyOtp({email:otpEmail,token,type:"email"});if(error)throw error;
   const {data:profile,error:pe}=await supabase.from("profiles").select("role").eq("id",data.user.id).single();
   if(pe||profile?.role!=="admin"){await supabase.auth.signOut();throw new Error("This account is not authorised for EMD Admin access.");}
-  $("loginPassword").value="";showApp(data.user);await loadOverview();
- }catch(error){err.textContent=error.message||"Sign in failed. Please check your details.";}
- finally{btn.disabled=false;btn.innerHTML='Secure sign in <span>→</span>';}
+  clearInterval(otpTimer);showApp(data.user);await loadOverview();
+ }catch(error){err.textContent=error.message||"OTP verification failed. Request a new code.";}
+ finally{btn.disabled=false;btn.innerHTML='Verify & open dashboard <span>→</span>';}
 });
-$("logoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;appView.hidden=true;loginView.hidden=false;notice("You have been signed out.");});
+$("resendOtpButton").addEventListener("click",sendLoginOtp);
+$("changeEmailButton").addEventListener("click",()=>{clearInterval(otpTimer);$("otpStep").hidden=true;$("emailStep").hidden=false;$("loginOtp").value="";$("loginError").textContent="";});
+$("logoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;appView.hidden=true;loginView.hidden=false;$("otpStep").hidden=true;$("emailStep").hidden=false;});
 async function count(table){const {count,error}=await supabase.from(table).select("*",{count:"exact",head:true});if(error)throw error;return count||0;}
 async function loadOverview(){
  try{
