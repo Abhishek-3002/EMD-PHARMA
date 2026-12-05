@@ -65,5 +65,31 @@ function fillProduct(p){const f=$("productForm");for(const k of ["id","name","sk
 $("productsTable").addEventListener("click",async e=>{const edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){const p=allProducts.find(x=>x.id===edit.dataset.edit);if(!p)return;const {data:pricing}=await supabase.from("product_pricing").select("*").eq("product_id",p.id).maybeSingle();fillProduct({...p,pricing});window.scrollTo({top:0,behavior:"smooth"});}if(del){const p=allProducts.find(x=>x.id===del.dataset.delete);if(!p||!confirm("Delete product "+p.sku+"?"))return;const {error}=await supabase.from("products").delete().eq("id",p.id);if(error)alert(error.message);else{await loadProducts();await refreshMetrics();}}});
 $("productForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries()),id=d.id||crypto.randomUUID();$("saveProduct").disabled=true;$("productMessage").textContent="Saving…";try{let imagePath=null;const existing=allProducts.find(p=>p.id===id);imagePath=existing?.image_path||null;const file=f.elements.image.files[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024)throw new Error("Use JPG, PNG or WebP under 5 MB.");const ext=file.name.split(".").pop().toLowerCase(),path=d.sku.toUpperCase().replace(/[^A-Z0-9_-]/g,"-")+"/"+Date.now()+"."+ext;const {error:upErr}=await supabase.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});if(upErr)throw upErr;imagePath=path;}const row={id,sku:d.sku.trim().toUpperCase(),name:d.name.trim(),category:d.category||"General",brand:d.brand||"",pack_size:d.pack_size||"",description:d.description||"",stock_qty:Number(d.stock_qty||0),status:d.status,image_path:imagePath,created_by:adminUser.id,updated_at:new Date().toISOString()};const {error}=await supabase.from("products").upsert(row);if(error)throw error;const pricing={product_id:id,mrp:d.mrp?Number(d.mrp):null,purchase_rate:d.purchase_rate?Number(d.purchase_rate):null,selling_rate:d.selling_rate?Number(d.selling_rate):null,updated_at:new Date().toISOString()};const {error:priceError}=await supabase.from("product_pricing").upsert(pricing);if(priceError)throw priceError;$("productMessage").textContent="Product saved successfully.";resetProductForm();await loadProducts();await refreshMetrics();}catch(err){$("productMessage").textContent=err.message||"Could not save product.";}finally{$("saveProduct").disabled=false;}});
 $("settingsForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,verified=f.elements.license_verified.checked;let mode=f.elements.store_mode.value;if(mode==="live"&&!verified){$("settingsMessage").textContent="Live mode is blocked until you confirm required licences and approvals.";return;}const {error}=await supabase.from("store_settings").update({store_mode:mode,license_verified:verified,updated_at:new Date().toISOString()}).eq("id",true);$("settingsMessage").textContent=error?error.message:"Store settings saved.";});
-async function bootAdminAuth(){const authVersionKey="emd-admin-otp-v1";if(localStorage.getItem(authVersionKey)!=="cleared"){await supabase.auth.signOut({scope:"local"});localStorage.setItem(authVersionKey,"cleared");}const {data}=await supabase.auth.getSession();if(data.session&&await authorised(data.session.user)){adminUser=data.session.user;showDashboard();}else{adminUser=null;showLogin();showAuthPanel("login");}}
+async function bootAdminAuth(){
+  // Supabase recovery/magic-link callbacks arrive with a session in the URL hash.
+  // Do not sign out before the recovery session has been consumed by supabase-js.
+  const hashParams=new URLSearchParams(window.location.hash.replace(/^#/,""));
+  const queryParams=new URLSearchParams(window.location.search);
+  const callbackType=hashParams.get("type")||queryParams.get("type")||"";
+  const {data,error}=await supabase.auth.getSession();
+  if(error)console.error("Auth session check:",error);
+  if(data.session&&await authorised(data.session.user)){
+    adminUser=data.session.user;
+    if(callbackType==="recovery"){
+      showLogin();
+      showAuthPanel("reset");
+      $("passwordResetMessage").textContent="Email verification successful. Ab naya password set karo.";
+      return;
+    }
+    if(callbackType==="email"||callbackType==="magiclink"){
+      showDashboard();
+      return;
+    }
+    // A previously saved ordinary session must not bypass the email OTP step.
+    await supabase.auth.signOut({scope:"local"});
+  }
+  adminUser=null;
+  showLogin();
+  showAuthPanel("login");
+}
 bootAdminAuth();
