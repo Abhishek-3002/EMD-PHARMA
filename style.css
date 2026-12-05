@@ -168,3 +168,55 @@ body{background:#fffdf8;color:var(--ink)}
 
 /* Compact desktop navigation after adding the EMD Store entry */
 @media(min-width:701px){nav{gap:13px;font-size:10px}.nav-cta{padding:11px 12px}}
+
+
+/* EMD PHARMA — Midnight / Electric Blue identity */
+:root{--green:#3158f5;--deep:#101a38;--mint:#eef3ff;--ink:#17213d;--muted:#66718d;--line:#dce4f4}
+body{background:#fff;color:#17213d}
+.topbar{background:#101a38;color:#e9efff}
+.header{background:#fff;border-bottom:1px solid #e3e9f6}
+.hero{background:linear-gradient(115deg,#eef3ff 0%,#f8fbff 55%,#e8f8ff 100%)}
+.hero-glow{background:radial-gradient(circle,rgba(49,88,245,.16),transparent 68%)}
+.hero h1 em,.why-copy h2 em,.section h2 em{color:#3158f5}
+.eyebrow,.section-kicker,.light{color:#3158f5}
+.eyebrow i{background:#20c5d8;box-shadow:0 0 0 5px rgba(32,197,216,.13)}
+.btn-primary,.nav-cta{background:#3158f5;color:#fff;box-shadow:0 10px 24px rgba(49,88,245,.2)}
+.btn-primary:hover,.nav-cta:hover{background:#203fce}
+.btn-outline{border-color:#c8d4ef;color:#17213d}
+.trust-strip{background:#fff}
+.trust-inner b{color:#3158f5}
+.services-section,.enquiry-section,.faq-section,.footer,.partner-section,.support-section,.feedback-section{background:#f5f8ff}
+.trust-strip,.trust-inner{background:#fff}
+.value-card,.service-card,.glass-card,.enquiry-form{background:#fff;border-color:#dce5f6;box-shadow:0 16px 42px rgba(28,51,110,.06)}
+.value-icon,.mini-icon,.note-icon{background:#eaf0ff;color:#3158f5}
+.service-feature,.service-arrow,.text-link{color:#3158f5}
+.service-graphic,.why-visual{background:#eaf0ff}
+.why-center,.medical-symbol{background:#101a38;color:#fff}
+.join-banner,.contact-section{background:#101a38;color:#f3f6ff}
+.join-banner h2,.contact-section h2{color:#fff}
+.join-banner h2 em,.contact-section h2 em{color:#55d9e8}
+.join-banner p,.contact-section p{color:#d4ddf7}
+.light{color:#55d9e8}
+.btn-white{background:#fff;color:#203fce}
+.banner-orb{border-color:rgba(85,217,232,.3);box-shadow:0 0 0 45px rgba(49,88,245,.09),0 0 0 90px rgba(32,197,216,.05)}
+.partner-card{border-color:#dce5f6;background:#fff}
+.partner-card:before{background:linear-gradient(90deg,#101a38,#3158f5,#20c5d8)}
+.partner-card-head{background:#eef3ff}
+.partner-card-head .brand-mark{background:#101a38}
+.partner-chip{color:#3158f5;background:#edf1ff;border-color:#d8e1ff}
+.partner-card-grid{border-color:#e5ebf7}
+.partner-card-grid strong{color:#101a38}
+.partner-card-foot{color:#3158f5}
+.delivery-card,.enquiry-form,.service-card,.value-card{background:#fff;border-color:#dce5f6}
+.delivery-icon{background:#eaf0ff;color:#3158f5}
+.delivery-result.available{background:#eaf8f3;border-color:#bce8d8;color:#17694d}
+.delivery-result.unavailable{background:#fff0f1;border-color:#f1c9d0;color:#9a3547}
+.footer{background:#101a38;color:#eaf0ff}
+.footer-main,.footer-bottom{border-color:rgba(220,230,255,.16)}
+.footer a{color:#cbd7ff}
+.floating-contact{background:#3158f5}
+.form-success{background:#eaf8f3;color:#17694d}
+.enquiry-form input:focus,.enquiry-form select:focus,.enquiry-form textarea:focus{border-color:#3158f5;box-shadow:0 0 0 3px rgba(49,88,245,.1)}
+.emd-hero-video{background:#101a38;box-shadow:0 28px 70px rgba(16,26,56,.2)}
+.emd-video-sound{background:rgba(16,26,56,.72)}
+@media(max-width:700px){nav{background:#fff}.hero{background:linear-gradient(145deg,#eef3ff,#f8fbff 65%,#e8f8ff)}}
