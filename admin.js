@@ -47,7 +47,13 @@ async function sendAdminOtp(email,mode){
       ?await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://emdpharma.vercel.app/admin.html"})
       :await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});
     if(error)throw error;
-    $("otpMessage").textContent=mode==="reset"?"Password reset code sent. Sirf sabse naya 6-digit code use karo.":"Login OTP sent. Inbox/Spam check karo.";
+    if(mode==="reset"){
+      stopOtpTimers();
+      showAuthPanel("login");
+      $("resetMessage").textContent="Password reset link bhej diya gaya hai. Email kholkar Reset Password button par click karo. OTP yahan enter mat karo. Latest email ka link hi use karo.";
+      return true;
+    }
+    $("otpMessage").textContent="Login OTP sent. Inbox/Spam check karo.";
     $("otpForm").elements.token.value="";
     startOtpTimers();
     return true;
@@ -68,7 +74,7 @@ function applyResetCooldown(){
   if(resetCooldownTimer){clearInterval(resetCooldownTimer);resetCooldownTimer=null;}
   const tick=()=>{
     const left=resetCooldownUntil-Date.now();
-    if(left<=0){b.disabled=false;b.textContent="Forgot password? Send reset OTP";resetCooldownUntil=0;sessionStorage.removeItem("emdResetCooldownUntil");if(resetCooldownTimer){clearInterval(resetCooldownTimer);resetCooldownTimer=null;}return;}
+    if(left<=0){b.disabled=false;b.textContent="Forgot password? Send reset link";resetCooldownUntil=0;sessionStorage.removeItem("emdResetCooldownUntil");if(resetCooldownTimer){clearInterval(resetCooldownTimer);resetCooldownTimer=null;}return;}
     b.disabled=true;b.textContent="Resend available in "+formatCountdown(left);
   };
   tick();if(resetCooldownUntil>Date.now())resetCooldownTimer=setInterval(tick,500);
@@ -84,7 +90,7 @@ $("forgotPassword").addEventListener("click",async()=>{
     $("resetMessage").textContent="";
     const sent=await sendAdminOtp(email,"reset");
     if(sent){resetCooldownUntil=Date.now()+60000;sessionStorage.setItem("emdResetCooldownUntil",String(resetCooldownUntil));applyResetCooldown();}
-    else{b.disabled=false;b.textContent="Forgot password? Send reset OTP";}
+    else{b.disabled=false;b.textContent="Forgot password? Send reset link";}
   }catch(error){$("resetMessage").textContent=error.message||"Request failed. Dobara try karo.";b.disabled=false;b.textContent="Forgot password? Send reset OTP";}
 });
 $("otpForm").addEventListener("submit",async e=>{e.preventDefault();const token=e.currentTarget.elements.token.value.trim();if(!otpExpiresAt||Date.now()>=otpExpiresAt){$("otpError").textContent="OTP expire ho gaya. Resend OTP par click karo.";$("verifyOtpButton").disabled=true;return;}const b=$("verifyOtpButton");b.disabled=true;$("otpError").textContent="";$("otpMessage").textContent="OTP verify ho raha hai…";try{const {data,error}=await supabase.auth.verifyOtp({email:pendingEmail,token,type:otpMode==="reset"?"recovery":"email"});if(error)throw error;if(!data.user||!await authorised(data.user)){await supabase.auth.signOut({scope:"local"});throw new Error("This email is not authorised for EMD Admin.");}stopOtpTimers();if(otpMode==="reset"){showAuthPanel("reset");$("passwordResetMessage").textContent="Email verified. Ab naya password set karo.";}else{adminUser=data.user;showDashboard();}}catch(error){$("otpError").textContent=error.message||"OTP verify nahi hua. Dobara try karo.";$("otpMessage").textContent="";b.disabled=Date.now()>=otpExpiresAt;}});
@@ -92,7 +98,7 @@ $("resendOtpButton").addEventListener("click",async()=>{
   const b=$("resendOtpButton");
   if(Date.now()<resendAvailableAt||!pendingEmail)return;
   b.disabled=true;$("verifyOtpButton").disabled=true;
-  $("otpMessage").textContent="Sending a fresh OTP…";$("otpError").textContent="";
+  $("otpMessage").textContent=otpMode==="reset"?"Sending a fresh reset link…":"Sending a fresh OTP…";$("otpError").textContent="";
   try{
     const {error}=otpMode==="reset"
       ?await supabase.auth.resetPasswordForEmail(pendingEmail,{redirectTo:"https://emdpharma.vercel.app/admin.html"})
