@@ -10,7 +10,29 @@ async function authorised(user){const {data,error}=await supabase.from("profiles
 let pendingEmail="",otpMode="login",otpTimerInterval=null,otpExpiresAt=0,resendAvailableAt=0;
 function formatCountdown(ms){const total=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(total/60)).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
 function stopOtpTimers(){if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}}
-function startOtpTimers(){stopOtpTimers();otpExpiresAt=Date.now()+120000;resendAvailableAt=Date.now()+30000;$("verifyOtpButton").disabled=false;$("resendOtpButton").disabled=true;const tick=()=>{const now=Date.now(),expiryLeft=otpExpiresAt-now,resendLeft=resendAvailableAt-now;$("otpExpiryTimer").textContent=formatCountdown(expiryLeft);$("otpResendTimer").textContent=formatCountdown(resendLeft);$("resendOtpButton").disabled=resendLeft>0;if(expiryLeft<=0){stopOtpTimers();$("verifyOtpButton").disabled=true;$("otpError").textContent="OTP expire ho gaya. Naya OTP bhejne ke liye Resend OTP par click karo.";$("otpMessage").textContent="";}};tick();otpTimerInterval=setInterval(tick,250);}
+function startOtpTimers(){
+  stopOtpTimers();
+  otpExpiresAt=Date.now()+120000;
+  resendAvailableAt=Date.now()+30000;
+  $("verifyOtpButton").disabled=false;
+  $("resendOtpButton").disabled=true;
+  $("resendOtpButton").textContent="Resend OTP (00:30)";
+  const tick=()=>{
+    const now=Date.now(),expiryLeft=otpExpiresAt-now,resendLeft=resendAvailableAt-now;
+    $("otpExpiryTimer").textContent=formatCountdown(expiryLeft);
+    $("otpResendTimer").textContent=formatCountdown(resendLeft);
+    $("resendOtpButton").disabled=resendLeft>0;
+    $("resendOtpButton").textContent=resendLeft>0?"Resend OTP ("+formatCountdown(resendLeft)+")":"Resend OTP";
+    if(expiryLeft<=0){
+      $("verifyOtpButton").disabled=true;
+      $("otpError").textContent="OTP expire ho gaya. Naya OTP mangwane ke liye Resend OTP dabao.";
+      $("otpMessage").textContent="";
+    }
+    if(expiryLeft<=0 && resendLeft<=0) stopOtpTimers();
+  };
+  tick();
+  otpTimerInterval=setInterval(tick,250);
+}
 function showAuthPanel(panel){$("loginForm").hidden=panel!=="login";$("otpForm").hidden=panel!=="otp";$("passwordResetForm").hidden=panel!=="reset";}
 async function sendAdminOtp(email,mode){pendingEmail=email;otpMode=mode;$("otpEmailLabel").textContent=email;$("otpMessage").textContent="Sending 6-digit OTP…";$("otpError").textContent="";showAuthPanel("otp");$("verifyOtpButton").disabled=true;$("resendOtpButton").disabled=true;try{const {error}=mode==="reset"?await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://emdpharma.vercel.app/admin.html"}):await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});if(error)throw error;$("otpMessage").textContent="OTP sent. Inbox/Spam check karo.";$("otpForm").elements.token.value="";startOtpTimers();return true;}catch(error){stopOtpTimers();otpExpiresAt=0;resendAvailableAt=Date.now();$("otpError").textContent="OTP send nahi hua: "+(error.message||"Network error. Dobara try karo.");$("otpMessage").textContent="";$("verifyOtpButton").disabled=true;$("resendOtpButton").disabled=false;return false;}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());const b=$("loginButton");b.disabled=true;$("loginError").textContent="Password checking…";try{const {data,error}=await supabase.auth.signInWithPassword({email:d.email.trim(),password:d.password});if(error)throw error;if(!await authorised(data.user)){await supabase.auth.signOut({scope:"local"});throw new Error("This Gmail account is not authorised as an EMD administrator.");}await supabase.auth.signOut({scope:"local"});$("loginError").textContent="";await sendAdminOtp(d.email.trim(),"login");}catch(error){$("loginError").textContent=error.message||"Login failed. Internet connection check karke dobara try karo.";}finally{b.disabled=false;}});
