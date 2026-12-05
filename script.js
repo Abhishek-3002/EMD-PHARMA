@@ -1,4 +1,4 @@
-// EMD PHARMA website interactions
+import { supabase } from "./supabase-client.js";\n// EMD PHARMA website interactions
 const EMD_PHONE="917357204736";
 const EMD_EMAIL="Emdpharmateam@gmail.com";
 const $=id=>document.getElementById(id);
@@ -47,18 +47,20 @@ $("submissionWhatsApp")?.addEventListener("click",()=>{if(pendingSubmission&&!$(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeSubmission();closeCareer();}});
 
 function bindForm(id,prefix,title,formatter,{email=false,after=null}={}){
-  $(id)?.addEventListener("submit",e=>{
+  $(id)?.addEventListener("submit",async e=>{
     e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
     const d=Object.fromEntries(new FormData(form).entries()),ref=makeId(prefix);
     const body=[title,"Reference ID: "+ref,...formatter(d)].join("\n");
-    after?.(d,ref);
-    showSubmission({id:ref,message:"Thank you. Your "+title.toLowerCase()+" has been prepared.",whatsapp:body,email});
+    try{
+      if(after){const saved=await after(d,ref);if(saved===false)return;}
+      showSubmission({id:ref,message:"Thank you. Your "+title.toLowerCase()+" has been saved for the EMD team.",whatsapp:body,email});
+    }catch(error){console.error(error);alert("Your details could not be saved. Please try again. "+(error.message||""));}
   });
 }
-bindForm("enquiryForm","ENQ","Business enquiry",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Type: "+d.type,"Address: "+(d.address||"Not provided"),"Message: "+(d.message||"Not provided")]);
-bindForm("complaintForm","CMP","Complaint / Support request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Reference: "+(d.reference||"Not provided"),"Issue: "+d.issue,"Details: "+d.details],{email:true});
-bindForm("feedbackForm","FDB","Customer feedback",d=>["Name: "+d.name,"Mobile: "+(d.phone||"Not provided"),"Rating: "+d.rating,"Feedback: "+d.feedback]);
-bindForm("careerForm","CAR","Career application",d=>["Name: "+d.name,"Mobile: "+d.phone,"Position: "+d.role,"Qualification: "+d.qualification,"Experience: "+(d.experience||"Not provided"),"Location: "+d.location,"Resume: "+(d.resume||"Not provided"),"About: "+(d.about||"Not provided")]);
+bindForm("enquiryForm","ENQ","Business enquiry",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Type: "+d.type,"Address: "+(d.address||"Not provided"),"Message: "+(d.message||"Not provided")],{after:async(d,ref)=>{const {error}=await supabase.from("business_enquiries").insert({enquiry_number:ref,business_name:d.business,contact_name:d.name,phone:d.phone,city:d.address||"",enquiry_type:d.type,message:d.message||""});if(error)throw error;}});
+bindForm("complaintForm","CMP","Complaint / Support request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Reference: "+(d.reference||"Not provided"),"Issue: "+d.issue,"Details: "+d.details],{email:true,after:async(d,ref)=>{const {error}=await supabase.from("support_requests").insert({reference_number:ref,request_type:"complaint",name:d.name,phone:d.phone,subject:d.issue,details:(d.reference?"Reference: "+d.reference+" | ":"")+d.details});if(error)throw error;}});
+bindForm("feedbackForm","FDB","Customer feedback",d=>["Name: "+d.name,"Mobile: "+(d.phone||"Not provided"),"Rating: "+d.rating,"Feedback: "+d.feedback],{after:async(d,ref)=>{const {error}=await supabase.from("support_requests").insert({reference_number:ref,request_type:"feedback",name:d.name,phone:d.phone||"Not provided",subject:d.rating,details:d.feedback});if(error)throw error;}});
+bindForm("careerForm","CAR","Career application",d=>["Name: "+d.name,"Mobile: "+d.phone,"Position: "+d.role,"Qualification: "+d.qualification,"Experience: "+(d.experience||"Not provided"),"Location: "+d.location,"Resume: "+(d.resume||"Not provided"),"About: "+(d.about||"Not provided")],{after:async(d,ref)=>{const {error}=await supabase.from("support_requests").insert({reference_number:ref,request_type:"career",name:d.name,phone:d.phone,subject:d.role,details:["Qualification: "+d.qualification,"Experience: "+(d.experience||""),"Location: "+d.location,"Resume: "+(d.resume||""),"About: "+(d.about||"")].join("\n")});if(error)throw error;}});
 bindForm("partnerForm","PAR","Partner connection request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Address: "+d.address,"PIN: "+d.pin,"Email: "+(d.email||"Not provided")],{after:(d,ref)=>{
   window.partnerDetails=d;window.partnerCardNo=ref;
   const fields=[["Name",d.name],["Mobile",d.phone],["Business",d.business],["Address",d.address],["PIN Code",d.pin],["Email",d.email||"Not provided"]];
