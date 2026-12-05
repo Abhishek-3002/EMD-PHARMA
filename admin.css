@@ -43,3 +43,7 @@ body{background:#f5f8ff;color:#17213d}
 .image-preview,.product-thumb{background:#eef3ff;border-color:#dce4f4}
 .row-action{color:#3158f5}
 .empty-table{color:#71809e}
+
+
+/* Enforce native hidden state over component display layouts. */
+[hidden]{display:none!important}
