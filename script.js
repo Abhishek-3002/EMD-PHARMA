@@ -165,7 +165,7 @@ $("orderTrackingForm")?.addEventListener("submit",async e=>{
       out_for_delivery:"Out for delivery",delivered:"Delivered",rejected:"Not accepted",rescheduled:"Rescheduled"
     };
     const status=String(order.order_status||"new").toLowerCase();
-    const title=labels[status]||status.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+    const title=labels[status]||status.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
     const heading=document.createElement("strong");
     heading.textContent=title;
     const ref=document.createElement("span");
@@ -176,7 +176,7 @@ $("orderTrackingForm")?.addEventListener("submit",async e=>{
     result.className="tracking-result tracking-success";
     result.append(heading,ref,updated);
     const help=document.createElement("a");
-    help.href="https://wa.me/917357204736?text="+encodeURIComponent("EMD PHARMA order status help\\nReference: "+order.order_number+"\\nStatus shown: "+title);
+    help.href="https://wa.me/917357204736?text="+encodeURIComponent("EMD PHARMA order status help\nReference: "+order.order_number+"\nStatus shown: "+title);
     help.target="_blank";help.rel="noopener";help.textContent="Need help? Contact EMD on WhatsApp ↗";
     result.append(help);
   }catch(error){
