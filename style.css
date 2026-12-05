@@ -95,3 +95,34 @@
 .contact-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .contact-actions .btn{white-space:nowrap}
 @media(max-width:700px){.topbar-contact{justify-content:center}.contact-actions{align-items:stretch;flex-direction:column;width:100%}.contact-actions .btn{width:100%;justify-content:center}.contact-numbers{font-size:14px;line-height:1.8}}
+
+
+/* EMD custom wholesale-first visual identity — Dec 2026 */
+:root{--green:#1769d2;--deep:#123f7a;--mint:#edf4ff;--ink:#14243a;--muted:#64748b;--line:#e1eaf5}
+.wholesale-section{background:#f7faff}
+.wholesale-heading{display:grid;grid-template-columns:1fr .8fr;gap:70px;align-items:end;margin:24px 0 38px}
+.wholesale-heading h2{font:800 clamp(38px,4.5vw,56px)/1.08 Manrope;letter-spacing:-.055em;margin:0}
+.wholesale-heading p{font-size:13px;line-height:1.9;color:var(--muted);margin:0 0 4px}
+.wholesale-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:15px}
+.wholesale-card{position:relative;min-height:275px;padding:26px;background:#fff;border:1px solid #e1eaf5;border-radius:13px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 12px 35px #153d6b08;transition:transform .2s,box-shadow .2s}
+.wholesale-card:hover{transform:translateY(-4px);box-shadow:0 20px 45px #153d6b12}
+.wholesale-card-main{background:linear-gradient(145deg,#123f7a,#1769d2);color:#fff;border-color:transparent}
+.wholesale-number{font-size:9px;letter-spacing:.14em;font-weight:800;color:#8da9ce}
+.wholesale-card-main .wholesale-number{color:#c8ddfb}
+.wholesale-icon{height:95px;display:flex;align-items:center;font:400 55px Manrope;color:#1769d2}
+.wholesale-card-main .wholesale-icon{color:#fff}
+.wholesale-card h3{font:800 18px Manrope;margin:0 0 9px}
+.wholesale-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 18px}
+.wholesale-card-main p{color:#d8e8ff}
+.wholesale-card a{margin-top:auto;font-size:11px;font-weight:800;color:#1769d2}
+.wholesale-card-main a{color:#fff}
+.wholesale-notice{margin-top:18px;padding:18px 20px;background:#fff;border:1px solid #e1eaf5;border-left:3px solid #1769d2;border-radius:8px;display:grid;grid-template-columns:150px 1fr;gap:15px;align-items:start}
+.wholesale-notice span{font-size:9px;letter-spacing:.13em;font-weight:800;color:#1769d2}
+.wholesale-notice p{font-size:11px;line-height:1.8;color:#64748b;margin:0}
+.hero{background:radial-gradient(circle at 78% 40%,#eaf3ff 0,transparent 34%),linear-gradient(120deg,#fff,#f7faff)}
+.hero h1{max-width:600px}
+.hero h1 em{color:#1769d2}
+.eyebrow,.section-kicker{color:#1769d2}
+.btn-primary,.nav-cta{background:#1769d2}
+.btn-primary:hover{background:#123f7a}
+@media(max-width:700px){.wholesale-heading{grid-template-columns:1fr;gap:15px}.wholesale-grid{grid-template-columns:1fr}.wholesale-card{min-height:235px}.wholesale-notice{grid-template-columns:1fr;gap:8px}.hero h1{font-size:53px}}
