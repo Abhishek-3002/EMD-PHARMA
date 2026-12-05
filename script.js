@@ -1,4 +1,5 @@
-import { supabase } from "./supabase-client.js";\n// EMD PHARMA website interactions
+import { supabase } from "./supabase-client.js";
+// EMD PHARMA website interactions
 const EMD_PHONE="917357204736";
 const EMD_EMAIL="Emdpharmateam@gmail.com";
 const $=id=>document.getElementById(id);
