@@ -136,6 +136,59 @@ $("deliveryForm")?.addEventListener("submit",e=>{
  showSubmission({id:ref,message:inZone?"Your location is in our preliminary delivery area. Please confirm the exact address with our team.":"Delivery is not currently listed for this location. We will try to expand soon.",whatsapp:msg,status:inZone?"available":"unavailable",heading:inZone?"Delivery may be available":"Delivery not available yet"});
 });
 
+// Public order tracking: the database function only returns a status when both reference and phone match.
+$("orderTrackingForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  if(!form.reportValidity())return;
+  const data=Object.fromEntries(new FormData(form).entries());
+  const button=form.querySelector('button[type="submit"]');
+  const result=$("orderTrackingResult");
+  button.disabled=true;
+  button.textContent="Checking status…";
+  result.className="tracking-result";
+  result.replaceChildren();
+  try{
+    const {data:rows,error}=await supabase.rpc("lookup_store_order_status",{
+      p_order_number:String(data.order_number||"").trim(),
+      p_phone:String(data.phone||"").trim()
+    });
+    if(error)throw error;
+    const order=Array.isArray(rows)?rows[0]:null;
+    if(!order){
+      result.className="tracking-result tracking-error";
+      result.textContent="We could not find a matching request. Check the order reference and registered mobile number, or contact EMD support.";
+      return;
+    }
+    const labels={
+      new:"Request received",confirmed:"Confirmed",processing:"Processing",packed:"Packed",
+      out_for_delivery:"Out for delivery",delivered:"Delivered",rejected:"Not accepted",rescheduled:"Rescheduled"
+    };
+    const status=String(order.order_status||"new").toLowerCase();
+    const title=labels[status]||status.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+    const heading=document.createElement("strong");
+    heading.textContent=title;
+    const ref=document.createElement("span");
+    ref.textContent="Reference: "+order.order_number;
+    const updated=document.createElement("small");
+    const date=order.updated_at||order.created_at;
+    updated.textContent="Last updated: "+(date?new Date(date).toLocaleString("en-IN"):"Not available");
+    result.className="tracking-result tracking-success";
+    result.append(heading,ref,updated);
+    const help=document.createElement("a");
+    help.href="https://wa.me/917357204736?text="+encodeURIComponent("EMD PHARMA order status help\\nReference: "+order.order_number+"\\nStatus shown: "+title);
+    help.target="_blank";help.rel="noopener";help.textContent="Need help? Contact EMD on WhatsApp ↗";
+    result.append(help);
+  }catch(error){
+    console.error(error);
+    result.className="tracking-result tracking-error";
+    result.textContent="Order tracking is temporarily unavailable. Please contact EMD PHARMA on WhatsApp.";
+  }finally{
+    button.disabled=false;
+    button.innerHTML='Check order status <span>→</span>';
+  }
+});
+
 // Career modal
 const careerModal=$("career");
 function closeCareer(){if(careerModal){careerModal.hidden=true;careerModal.setAttribute("aria-hidden","true");document.body.style.overflow="";}}
