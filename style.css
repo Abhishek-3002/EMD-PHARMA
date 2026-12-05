@@ -165,3 +165,6 @@ body{background:#fffdf8;color:var(--ink)}
 .footer-main,.footer-bottom{border-color:#ded5c9}
 .floating-contact{background:#18332f}
 @media(max-width:700px){nav{background:#fffdf8}.hero{background:#f5f1e8}}
+
+/* Compact desktop navigation after adding the EMD Store entry */
+@media(min-width:701px){nav{gap:13px;font-size:10px}.nav-cta{padding:11px 12px}}
