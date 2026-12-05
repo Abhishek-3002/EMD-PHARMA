@@ -34,11 +34,80 @@ function startOtpTimers(){
   otpTimerInterval=setInterval(tick,250);
 }
 function showAuthPanel(panel){$("loginForm").hidden=panel!=="login";$("otpForm").hidden=panel!=="otp";$("passwordResetForm").hidden=panel!=="reset";}
-async function sendAdminOtp(email,mode){pendingEmail=email;otpMode=mode;if(mode==="reset"){$("resetMessage").textContent="Sending secure password reset link…";try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://emdpharma.vercel.app/admin.html"});if(error)throw error;showAuthPanel("login");$("resetMessage").textContent="Password reset link sent. Email ka latest link kholo; OTP box mein code mat daalo. Link se New Password screen khulegi.";return true;}catch(error){showAuthPanel("login");$("resetMessage").textContent="Reset email send nahi hua: "+(error.message||"Network error.");return false;}}$("otpEmailLabel").textContent=email;$("otpMessage").textContent="Sending 6-digit login OTP…";$("otpError").textContent="";showAuthPanel("otp");$("verifyOtpButton").disabled=true;$("resendOtpButton").disabled=true;try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});if(error)throw error;$("otpMessage").textContent="Login OTP sent. Inbox/Spam check karo.";$("otpForm").elements.token.value="";startOtpTimers();return true;}catch(error){stopOtpTimers();otpExpiresAt=0;resendAvailableAt=Date.now();$("otpError").textContent="OTP send nahi hua: "+(error.message||"Network error. Dobara try karo.");$("otpMessage").textContent="";$("verifyOtpButton").disabled=true;$("resendOtpButton").disabled=false;return false;}}
+async function sendAdminOtp(email,mode){
+  pendingEmail=email;otpMode=mode;
+  $("otpEmailLabel").textContent=email;
+  $("otpMessage").textContent=mode==="reset"?"Sending password reset OTP…":"Sending 6-digit login OTP…";
+  $("otpError").textContent="";
+  showAuthPanel("otp");
+  $("verifyOtpButton").disabled=true;
+  $("resendOtpButton").disabled=true;
+  try{
+    const {error}=mode==="reset"
+      ?await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://emdpharma.vercel.app/admin.html"})
+      :await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});
+    if(error)throw error;
+    $("otpMessage").textContent=mode==="reset"?"Password reset code sent. Sirf sabse naya 6-digit code use karo.":"Login OTP sent. Inbox/Spam check karo.";
+    $("otpForm").elements.token.value="";
+    startOtpTimers();
+    return true;
+  }catch(error){
+    stopOtpTimers();otpExpiresAt=0;resendAvailableAt=Date.now()+60000;
+    $("otpError").textContent="OTP send nahi hua: "+(error.message||"Network error. 60 seconds baad try karo.");
+    $("otpMessage").textContent="";
+    $("verifyOtpButton").disabled=true;
+    $("resendOtpButton").disabled=true;
+    return false;
+  }
+}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());const b=$("loginButton");b.disabled=true;$("loginError").textContent="Password checking…";try{const {data,error}=await supabase.auth.signInWithPassword({email:d.email.trim(),password:d.password});if(error)throw error;if(!await authorised(data.user)){await supabase.auth.signOut({scope:"local"});throw new Error("This Gmail account is not authorised as an EMD administrator.");}await supabase.auth.signOut({scope:"local"});$("loginError").textContent="";await sendAdminOtp(d.email.trim(),"login");}catch(error){$("loginError").textContent=error.message||"Login failed. Internet connection check karke dobara try karo.";}finally{b.disabled=false;}});
-$("forgotPassword").addEventListener("click",async()=>{const email=$("loginForm").elements.email.value.trim();if(!email){$("resetMessage").textContent="Pehle Gmail address bharo.";$("loginForm").elements.email.focus();return;}const b=$("forgotPassword");b.disabled=true;try{await supabase.auth.signOut({scope:"local"});$("resetMessage").textContent="";await sendAdminOtp(email,"reset");}catch(error){$("resetMessage").textContent=error.message||"Request failed. Dobara try karo.";}finally{b.disabled=false;}});
+let resetCooldownTimer=null;
+let resetCooldownUntil=Number(sessionStorage.getItem("emdResetCooldownUntil")||0);
+function applyResetCooldown(){
+  const b=$("forgotPassword");
+  if(resetCooldownTimer){clearInterval(resetCooldownTimer);resetCooldownTimer=null;}
+  const tick=()=>{
+    const left=resetCooldownUntil-Date.now();
+    if(left<=0){b.disabled=false;b.textContent="Forgot password? Send reset OTP";resetCooldownUntil=0;sessionStorage.removeItem("emdResetCooldownUntil");if(resetCooldownTimer){clearInterval(resetCooldownTimer);resetCooldownTimer=null;}return;}
+    b.disabled=true;b.textContent="Resend available in "+formatCountdown(left);
+  };
+  tick();if(resetCooldownUntil>Date.now())resetCooldownTimer=setInterval(tick,500);
+}
+applyResetCooldown();
+$("forgotPassword").addEventListener("click",async()=>{
+  const email=$("loginForm").elements.email.value.trim();
+  if(!email){$("resetMessage").textContent="Pehle Gmail address bharo.";$("loginForm").elements.email.focus();return;}
+  if(resetCooldownUntil>Date.now()){applyResetCooldown();return;}
+  const b=$("forgotPassword");b.disabled=true;
+  try{
+    await supabase.auth.signOut({scope:"local"});
+    $("resetMessage").textContent="";
+    const sent=await sendAdminOtp(email,"reset");
+    if(sent){resetCooldownUntil=Date.now()+60000;sessionStorage.setItem("emdResetCooldownUntil",String(resetCooldownUntil));applyResetCooldown();}
+    else{b.disabled=false;b.textContent="Forgot password? Send reset OTP";}
+  }catch(error){$("resetMessage").textContent=error.message||"Request failed. Dobara try karo.";b.disabled=false;b.textContent="Forgot password? Send reset OTP";}
+});
 $("otpForm").addEventListener("submit",async e=>{e.preventDefault();const token=e.currentTarget.elements.token.value.trim();if(!otpExpiresAt||Date.now()>=otpExpiresAt){$("otpError").textContent="OTP expire ho gaya. Resend OTP par click karo.";$("verifyOtpButton").disabled=true;return;}const b=$("verifyOtpButton");b.disabled=true;$("otpError").textContent="";$("otpMessage").textContent="OTP verify ho raha hai…";try{const {data,error}=await supabase.auth.verifyOtp({email:pendingEmail,token,type:otpMode==="reset"?"recovery":"email"});if(error)throw error;if(!data.user||!await authorised(data.user)){await supabase.auth.signOut({scope:"local"});throw new Error("This email is not authorised for EMD Admin.");}stopOtpTimers();if(otpMode==="reset"){showAuthPanel("reset");$("passwordResetMessage").textContent="Email verified. Ab naya password set karo.";}else{adminUser=data.user;showDashboard();}}catch(error){$("otpError").textContent=error.message||"OTP verify nahi hua. Dobara try karo.";$("otpMessage").textContent="";b.disabled=Date.now()>=otpExpiresAt;}});
-$("resendOtpButton").addEventListener("click",async()=>{const b=$("resendOtpButton");if(Date.now()<resendAvailableAt||!pendingEmail)return;b.disabled=true;$("otpMessage").textContent="Sending new OTP…";$("otpError").textContent="";try{const {error}=otpMode==="reset"?await supabase.auth.resetPasswordForEmail(pendingEmail,{redirectTo:"https://emdpharma.vercel.app/admin.html"}):await supabase.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});if(error)throw error;$("otpMessage").textContent="Naya OTP bhej diya hai. Inbox/Spam check karo.";$("otpForm").elements.token.value="";startOtpTimers();}catch(error){$("otpMessage").textContent="";$("otpError").textContent="OTP resend nahi hua: "+(error.message||"Network error.");b.disabled=false;resendAvailableAt=Date.now();}});
+$("resendOtpButton").addEventListener("click",async()=>{
+  const b=$("resendOtpButton");
+  if(Date.now()<resendAvailableAt||!pendingEmail)return;
+  b.disabled=true;$("verifyOtpButton").disabled=true;
+  $("otpMessage").textContent="Sending a fresh OTP…";$("otpError").textContent="";
+  try{
+    const {error}=otpMode==="reset"
+      ?await supabase.auth.resetPasswordForEmail(pendingEmail,{redirectTo:"https://emdpharma.vercel.app/admin.html"})
+      :await supabase.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:false,emailRedirectTo:"https://emdpharma.vercel.app/admin.html"}});
+    if(error)throw error;
+    $("otpMessage").textContent="New OTP sent. Purana code ab use mat karo.";
+    $("otpForm").elements.token.value="";
+    startOtpTimers();
+    if(otpMode==="reset"){resetCooldownUntil=Date.now()+60000;sessionStorage.setItem("emdResetCooldownUntil",String(resetCooldownUntil));applyResetCooldown();}
+  }catch(error){
+    $("otpMessage").textContent="";
+    $("otpError").textContent="OTP resend nahi hua: "+(error.message||"60 seconds baad dobara try karo.");
+    resendAvailableAt=Date.now()+60000;b.disabled=true;
+  }
+});
 $("backToLogin").addEventListener("click",async()=>{try{await supabase.auth.signOut({scope:"local"});}catch(error){console.warn(error);}stopOtpTimers();showAuthPanel("login");$("otpForm").reset();});
 $("passwordResetForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,p=f.elements.password.value,c=f.elements.confirmPassword.value,b=$("saveNewPassword");$("passwordResetError").textContent="";$("passwordResetMessage").textContent="";if(p.length<8){$("passwordResetError").textContent="Password kam se kam 8 characters ka hona chahiye.";return;}if(p!==c){$("passwordResetError").textContent="Dono password match nahi karte.";return;}b.disabled=true;try{const {error}=await supabase.auth.updateUser({password:p});if(error)throw error;$("passwordResetMessage").textContent="Password successfully update ho gaya. Ab naye password se login karo.";f.reset();await supabase.auth.signOut({scope:"local"});showAuthPanel("login");$("resetMessage").textContent="Password update ho gaya. Naye password se sign in karo.";}catch(error){$("passwordResetError").textContent=error.message||"Password update nahi hua. Dobara try karo.";}finally{b.disabled=false;}});
 $("logoutButton").addEventListener("click",async()=>{await supabase.auth.signOut();adminUser=null;showLogin();});
