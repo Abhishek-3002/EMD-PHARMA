@@ -12,11 +12,11 @@ function formatCountdown(ms){const total=Math.max(0,Math.ceil(ms/1000));return S
 function stopOtpTimers(){if(otpTimerInterval){clearInterval(otpTimerInterval);otpTimerInterval=null;}}
 function startOtpTimers(){
   stopOtpTimers();
-  otpExpiresAt=Date.now()+120000;
-  resendAvailableAt=Date.now()+30000;
+  otpExpiresAt=Date.now()+600000;
+  resendAvailableAt=Date.now()+60000;
   $("verifyOtpButton").disabled=false;
   $("resendOtpButton").disabled=true;
-  $("resendOtpButton").textContent="Resend OTP (00:30)";
+  $("resendOtpButton").textContent="Resend OTP (01:00)";
   const tick=()=>{
     const now=Date.now(),expiryLeft=otpExpiresAt-now,resendLeft=resendAvailableAt-now;
     $("otpExpiryTimer").textContent=formatCountdown(expiryLeft);
