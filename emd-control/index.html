@@ -15,9 +15,17 @@
     <h1>Control Center</h1>
     <p class="muted">Secure owner access. Sign in with your authorised account.</p>
     <form id="loginForm">
-      <label>Email address<input id="loginEmail" type="email" autocomplete="username" required placeholder="Owner email"></label>
-      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Your password"></label>
-      <button id="loginButton" class="primary-btn" type="submit">Secure sign in <span>→</span></button>
+      <div id="emailStep">
+        <label>Owner email address<input id="loginEmail" type="email" autocomplete="email" required placeholder="Your authorised email"></label>
+        <button id="sendOtpButton" class="primary-btn" type="submit">Send login OTP <span>→</span></button>
+      </div>
+      <div id="otpStep" hidden>
+        <p class="muted" id="otpSentTo"></p>
+        <label>Email verification code<input id="loginOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" placeholder="Enter email OTP"></label>
+        <button id="verifyOtpButton" class="primary-btn" type="button">Verify & open dashboard <span>→</span></button>
+        <button id="resendOtpButton" class="soft-btn" type="button" disabled>Resend OTP in 60s</button>
+        <button id="changeEmailButton" class="text-btn" type="button">Use another email</button>
+      </div>
       <p id="loginError" class="message" role="alert"></p>
     </form>
     <div class="login-foot"><span class="lock-dot"></span> Protected by Supabase authentication and admin permissions</div>
