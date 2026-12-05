@@ -2,3 +2,44 @@
 
 .secondary-login{width:100%;padding:12px;margin:2px 0 8px;border:1px solid #d8cbb8;background:transparent;color:#18332f;font:700 10px var(--display);letter-spacing:.08em}
 .secondary-login:hover{background:#f5f1e8}
+
+
+/* EMD ADMIN — Midnight / Electric Blue control room */
+:root{--navy:#101a38;--blue:#3158f5;--cyan:#20c5d8;--ice:#eef3ff;--ink:#17213d;--line:#dce4f4}
+body{background:#f5f8ff;color:#17213d}
+.login-screen{background:linear-gradient(120deg,#101a38 0%,#172957 55%,#2444b7 100%)}
+.login-art{color:#fff}
+.login-art h1 em{color:#55d9e8}
+.login-art>p:not(.eyebrow){color:#d7e1ff}
+.login-art small{color:#aebfff}
+.login-card{background:#fff;border:1px solid #dce4f4;box-shadow:0 28px 80px rgba(4,12,35,.28)}
+.eyebrow{color:#3158f5}
+.muted,.login-card small{color:#6b7792}
+.login-card input,.product-form input,.product-form select,.product-form textarea,#settingsForm select{background:#fbfcff;border-color:#dce4f4;color:#17213d}
+.login-card input:focus,.product-form input:focus,.product-form textarea:focus{border-color:#3158f5;box-shadow:0 0 0 3px rgba(49,88,245,.1)}
+.login-card button,#productForm>button,#settingsForm>button{background:#3158f5;color:#fff}
+.login-card button:hover,#productForm>button:hover,#settingsForm>button:hover{background:#203fce}
+.secondary-login{background:#eef3ff;color:#3158f5;border-color:#d5dfff}
+.secondary-login:hover{background:#e3eaff}
+.login-card>a{color:#3158f5}
+.sidebar{background:#101a38;color:#edf2ff}
+.side-brand span,.side-label{color:#aebfff}
+.side-link{color:#d5def8}
+.side-link.active,.side-link:hover{background:#243b7c;color:#fff;border-left-color:#20c5d8}
+.side-link span{background:#3158f5;color:#fff}
+.side-bottom{border-color:rgba(220,230,255,.15)}
+.side-bottom button{color:#aebfff}
+.admin-main{background:#f5f8ff}
+.admin-top{border-color:#dce4f4}
+.admin-top>a,.text-button{color:#3158f5}
+.metric-grid article,.data-panel{background:#fff;border:1px solid #dce4f4;box-shadow:0 10px 28px rgba(28,51,110,.045)}
+.metric-grid small{color:#6b7792}
+.metric-grid strong{color:#101a38}
+.metric-grid span{color:#71809e}
+.data-table th{background:#eef3ff;color:#53617e}
+.data-table td{border-color:#e8edf7}
+.data-table td strong{color:#17213d}
+.status-select,.small-search{border-color:#dce4f4;background:#fff}
+.image-preview,.product-thumb{background:#eef3ff;border-color:#dce4f4}
+.row-action{color:#3158f5}
+.empty-table{color:#71809e}
