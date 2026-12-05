@@ -126,3 +126,42 @@
 .btn-primary,.nav-cta{background:#1769d2}
 .btn-primary:hover{background:#123f7a}
 @media(max-width:700px){.wholesale-heading{grid-template-columns:1fr;gap:15px}.wholesale-grid{grid-template-columns:1fr}.wholesale-card{min-height:235px}.wholesale-notice{grid-template-columns:1fr;gap:8px}.hero h1{font-size:53px}}
+
+/* EMD PHARMA — warm editorial identity, crafted for a trade-led business */
+:root{--green:#ad6344;--deep:#18332f;--mint:#f5f1e8;--ink:#202c29;--muted:#727a72;--line:#ddd7cb}
+body{background:#fffdf8;color:var(--ink)}
+.topbar{background:#18332f;color:#e5ece7}
+.header{background:#fffdf8;border-bottom:1px solid #e6dfd4}
+.hero{background:#f5f1e8}
+.hero h1 em,.why-copy h2 em,.section h2 em{color:#ad6344}
+.eyebrow,.section-kicker,.light{color:#ad6344}
+.btn-primary,.nav-cta{background:#ad6344;color:#fff}
+.btn-primary:hover,.nav-cta:hover{background:#874a34}
+.btn-outline{border-color:#b9a999;color:#18332f}
+.trust-strip{background:#fffdf8}
+.wholesale-section,.delivery-section,.policy-hub{background:#f5f1e8}
+.wholesale-card-main{background:#18332f}
+.wholesale-card a{color:#ad6344}
+.wholesale-card-main a{color:#f4d8c7}
+.wholesale-notice{border-left-color:#ad6344;background:#fffdf8}
+.wholesale-notice span{color:#ad6344}
+.join-banner,.contact-section{background:#e9dfd0;color:#202c29}
+.join-banner h2,.contact-section h2{color:#202c29}
+.join-banner h2 em,.contact-section h2 em{color:#ad6344}
+.banner-orb{border-color:#c9b7a4;box-shadow:0 0 0 45px #f0e8dc,0 0 0 90px #f6f0e8}
+.partner-card{border-color:#d9cabb;background:#fffdf8}
+.partner-card:before{background:linear-gradient(90deg,#18332f,#ad6344,#d9b89f)}
+.partner-card-head{background:#f5f1e8}
+.partner-card-head .brand-mark{background:#18332f}
+.partner-chip{color:#ad6344;background:#f4e8df;border-color:#e6cbbb}
+.partner-card-grid{border-color:#e8dfd4}
+.partner-card-grid strong{color:#18332f}
+.partner-card-foot{color:#ad6344}
+.delivery-card,.enquiry-form,.service-card,.value-card{background:#fffdf8;border-color:#e3dbcf}
+.delivery-icon,.mini-icon{background:#f4e8df;color:#ad6344}
+.delivery-result.available{background:#edf5ef;border-color:#c4d9c8;color:#315e46}
+.delivery-result.unavailable{background:#fff0eb;border-color:#e8c2b3;color:#994b34}
+.footer{background:#f5f1e8}
+.footer-main,.footer-bottom{border-color:#ded5c9}
+.floating-contact{background:#18332f}
+@media(max-width:700px){nav{background:#fffdf8}.hero{background:#f5f1e8}}
