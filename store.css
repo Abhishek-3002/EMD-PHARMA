@@ -42,3 +42,5 @@ body{background:#fff;color:#17213d}
 .store-toast{background:#101a38;color:#fff}
 .store-footer{background:#101a38;color:#eaf0ff}
 .store-footer a{color:#aebfff}
+
+.emd-price{display:grid;gap:5px;margin:12px 0 14px;padding:10px 11px;background:#f2eee6;border-left:2px solid var(--copper);font-size:10px;color:#6f7169}.emd-price strong{font-size:11px;color:var(--forest);line-height:1.5}.product-info{display:flex;flex-direction:column}.product-info .add-button{margin-top:auto}
