@@ -1,22 +1,39 @@
 # EMD PHARMA — Emerald Medical Distributors
 
-Responsive static business website built with HTML, CSS and vanilla JavaScript.
+Responsive wholesale-first business website built with HTML, CSS and vanilla JavaScript, hosted on Vercel and connected to Supabase.
 
-## Files
-- `index.html` — main website
-- `style.css` — responsive styling and emerald/white visual system
-- `script.js` — mobile navigation, enquiry form and WhatsApp handoff
-- `privacy.html` — starter privacy policy
-- `terms.html` — starter terms and conditions
+## Public website
+- `index.html` — main website and enquiry flows
+- `style.css` — responsive emerald-green and white design system
+- `script.js` — navigation, enquiry forms, delivery checker, order tracking and WhatsApp handoff
+- `help-center.html` — customer Help & Support Centre
+- `support.css` / `support.js` — support UI, email OTP sign-in, customer tickets, ticket history and guided FAQ assistant
+- `supabase-client.js` — public Supabase client configuration
+- `privacy.html`, `terms.html` and policy pages — legal and service information
 
-## Before publishing
-1. Open `script.js`.
-2. Replace the empty `EMD_WHATSAPP_NUMBER` value with the official WhatsApp number including country code, digits only (for India, start with `91`).
-3. Update official email, address, phone and any business details in `index.html` after they are confirmed.
-4. Review the privacy policy and terms against the business's actual practices.
-5. Do not publish unverified licence, approval, service-area, customer-count or product claims.
+## Help & Support Centre
+Open `/help-center.html` from the public website. Customers can:
+- Search support topics and FAQs
+- Choose order, delivery, payment, return/exchange, damaged/missing/wrong item, product/stock, invoice/GST, account or general support
+- Sign in with email OTP
+- Create a unique support ticket
+- View their own ticket history and current recorded status
+- Use the guided FAQ bot, WhatsApp, phone or email contact
 
-## Deploy on GitHub Pages
-Upload all files to the root of a GitHub repository. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/ (root)`, then save. The site will publish at the GitHub Pages URL shown there.
+Support tickets are stored in `public.support_requests`. The table has a nullable `user_id` linked to `auth.users`; customer SELECT access is restricted to rows where `user_id = auth.uid()`. Admin read/update permissions remain controlled by the existing private admin policies. Anonymous legacy complaint/feedback/career forms can still create unlinked requests.
 
-No product catalogue, product list, MRP or product pricing is included.
+The EMD Supabase project has the support ticket ownership schema and policies applied. Email OTP sign-in uses Supabase Auth. If email delivery settings are changed, test OTP delivery before announcing the feature.
+
+## Private admin
+The owner dashboard remains under `/emd-control/` and is not linked as a public customer navigation item. It uses the existing admin role check and private Supabase policies. Support requests are available in the Support & complaints view; valid status values are New, Reviewing, Resolved and Closed.
+
+## Before publishing changes
+1. Confirm the Vercel project is connected to this repository's `main` branch and allow the deployment to finish.
+2. Test email OTP delivery from `/help-center.html`.
+3. Create a test customer ticket and confirm it appears in My Support Tickets.
+4. Sign in to the private admin dashboard and verify the ticket appears under Support & complaints; update it to Reviewing or Resolved.
+5. Verify the same ticket is not visible to another customer account.
+6. Test existing enquiry, complaint, career, delivery-check and order-tracking flows.
+
+## Business and regulatory note
+EMD PHARMA is a wholesale-first business project. Product supply and transactions must remain subject to all applicable licences, approvals and legal requirements. Do not publish unverified licence, customer-count, service-area or product claims.
