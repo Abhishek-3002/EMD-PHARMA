@@ -69,8 +69,8 @@ $("checkoutForm").addEventListener("submit",async e=>{
  const orderNo="EMD-"+date+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
  $("submitRequest").disabled=true;$("submitRequest").textContent="Saving request…";
  const waTab=window.open("about:blank","_blank");if(waTab)waTab.opener=null;
-  const {data:{user:authUser}}=await supabase.auth.getUser();
  try{
+  const {data:{user:authUser}}=await supabase.auth.getUser();
   const fullAddress=[d.business_name,d.delivery_address,d.city,"PIN "+d.pin].filter(Boolean).join(", ");
   const {error}=await supabase.from("store_orders").insert({
    id,order_number:orderNo,customer_id:authUser?.id||null,customer_name:d.customer_name,
