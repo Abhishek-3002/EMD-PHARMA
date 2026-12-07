@@ -11,3 +11,5 @@
 
 /* Larger, clearer controls for daily use */
 .nav-item{font-size:12px;padding:13px 11px}.primary-btn,.soft-btn,.logout-btn,.text-btn{font-size:13px;padding:13px 16px}.login-card label,.form-grid label,.settings-grid label{font-size:13px}.login-card input,.form-grid input,.form-grid textarea,.filter-bar input,.filter-bar select,.settings-grid select{font-size:14px;padding:14px}.top-header h1{font-size:25px}.section-toolbar h2{font-size:23px}th,td{font-size:11px;padding:14px 11px}.stat-card strong{font-size:31px}.nav-item i{font-size:16px}
+
+.form-grid select{width:100%;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfdfb;color:#193626;font-size:14px}.row-action,.save-status{font-size:10px;padding:9px 11px}
