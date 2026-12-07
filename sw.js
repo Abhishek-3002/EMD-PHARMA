@@ -17,7 +17,7 @@ self.addEventListener("fetch",event=>{
   if(request.method!=="GET")return;
   const url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
-  const freshAsset=request.mode==="navigate"||/\\.(?:html|js|css)$/.test(url.pathname);
+  const freshAsset=request.mode==="navigate"||/\.(?:html|js|css)$/.test(url.pathname);
   if(freshAsset){
     event.respondWith(fetch(request).then(response=>{
       if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
