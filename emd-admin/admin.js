@@ -33,12 +33,27 @@ $("googleLogin").addEventListener("click",async()=>{
   if(error)throw error;
  }catch(err){showLoginError(err.message||"Google sign-in could not start.");b.disabled=false;b.innerHTML='<span aria-hidden="true">G</span> Continue with Google';}
 });
-supabase.auth.onAuthStateChange(async(event,session)=>{
+supabase.auth.onAuthStateChange((event,session)=>{
  if(!session?.user)return;
  if(event!=="SIGNED_IN"&&event!=="INITIAL_SESSION"&&event!=="TOKEN_REFRESHED")return;
- const profile=await adminProfile(session.user.id,session.user.email);
- if(!profile){void supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");return;}
- showApp(profile);
+ // Never await Supabase queries inside onAuthStateChange: it can lock the client.
+ queueMicrotask(async()=>{
+  try{
+   const profile=await adminProfile(session.user.id,session.user.email);
+   if(!profile){
+    await supabase.auth.signOut();
+    user=null;
+    $("appView").hidden=true;
+    $("loginView").hidden=false;
+    showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");
+    return;
+   }
+   showApp(profile);
+  }catch(err){
+   console.error("Admin session verification failed:",err);
+   showLoginError("Admin verification failed: "+(err?.message||"Please refresh and sign in again."));
+  }
+ });
 });
 async function signOut(){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;$("loginError").textContent="";}
 $("logout").addEventListener("click",signOut);
