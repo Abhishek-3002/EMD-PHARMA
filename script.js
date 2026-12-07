@@ -115,24 +115,22 @@ function resolvePlace(value){
  const match=Object.keys(AREA_PIN_MAP).find(name=>name.length>3&&(key.includes(name)||name.includes(key)));
  return match?AREA_PIN_MAP[match]:null;
 }
-$("deliveryForm")?.addEventListener("submit",e=>{
+$("deliveryForm")?.addEventListener("submit",async e=>{
  e.preventDefault();
- const f=e.currentTarget;if(!f.reportValidity())return;
+ const f=e.currentTarget;
+ if(!f.reportValidity())return;
  const d=Object.fromEntries(new FormData(f).entries()),pin=String(d.pin||"").trim(),village=String(d.village||"").trim();
  if(!pin&&!village){$("deliveryResult").className="delivery-result show unavailable";$("deliveryResult").textContent="Please enter a village/city name or a PIN code.";f.elements.village.focus();return;}
  if(pin&&!/^[0-9]{6}$/.test(pin)){f.elements.pin.setCustomValidity("Please enter a valid 6-digit PIN code.");f.reportValidity();f.elements.pin.setCustomValidity("");return;}
- const namePin=resolvePlace(village),pinMatch=pin?SERVICE_PINS.has(pin):false;
- const conflict=Boolean(pin&&namePin&&pin!==namePin);
- const inZone=!conflict&&(pin?pinMatch:Boolean(namePin));
- const resolvedPin=pin||namePin||"Not provided";
+ const namePin=resolvePlace(village),pinMatch=pin?SERVICE_PINS.has(pin):false,conflict=Boolean(pin&&namePin&&pin!==namePin),inZone=!conflict&&(pin?pinMatch:Boolean(namePin)),resolvedPin=pin||namePin||"Not provided";
  const box=$("deliveryResult");box.className="delivery-result show "+(inZone?"available":"unavailable");
- const placeLabel=village||"PIN "+pin;
- const mapUrl="https://www.google.com/maps/dir/Bikaner,+Rajasthan/"+encodeURIComponent(placeLabel+", Rajasthan "+(pin||namePin||""));
- const resultText=inZone
-  ?"<strong>Delivery may be available — confirmation required</strong>"+escapeHTML(placeLabel)+(resolvedPin!=="Not provided"?", PIN "+resolvedPin:"")+". This location is in EMD's current preliminary service-area list. Our team must confirm the exact route and address."
-  :"<strong>Delivery is not available here yet</strong>"+escapeHTML(placeLabel)+(pin?", PIN "+pin:"")+". This location is not in our current service-area list. We will try to expand here soon. Thank you.";
+ const placeLabel=village||"PIN "+pin,mapUrl="https://www.google.com/maps/dir/Bikaner,+Rajasthan/"+encodeURIComponent(placeLabel+", Rajasthan "+(pin||namePin||""));
+ const resultText=inZone?"<strong>Delivery may be available — confirmation required</strong>"+escapeHTML(placeLabel)+(resolvedPin!=="Not provided"?", PIN "+resolvedPin:"")+". This location is in EMD's current preliminary service-area list. Our team must confirm the exact route and address.":"<strong>Delivery is not available here yet</strong>"+escapeHTML(placeLabel)+(pin?", PIN "+pin:"")+". This location is not in our current service-area list. We will try to expand here soon. Thank you.";
  box.innerHTML=resultText+"<br><a target='_blank' rel='noopener' href='"+mapUrl+"'>View route from Bikaner on Google Maps ↗</a>";
- const ref=makeId("DLV"),msg=["EMD PHARMA — DELIVERY AREA CHECK","Reference ID: "+ref,"Village/Town: "+(village||"Not provided"),"PIN: "+(pin||"Not provided"),"Preliminary status: "+(inZone?"Potentially serviceable; route confirmation required":"Not currently listed")].join("\n");
+ const ref=makeId("DLV"),statusText=inZone?"Potentially serviceable; route confirmation required":"Not currently listed";
+ const msg=["EMD PHARMA — DELIVERY AREA CHECK","Reference ID: "+ref,"Village/Town: "+(village||"Not provided"),"PIN: "+(pin||"Not provided"),"Preliminary status: "+statusText].join("\n");
+ const {error}=await supabase.from("support_requests").insert({reference_number:ref,request_type:"delivery_help",name:"Website visitor",phone:"Not provided",subject:"Delivery area check — "+statusText,details:["Village/Town: "+(village||"Not provided"),"PIN: "+(pin||"Not provided"),"Resolved PIN: "+resolvedPin,"Preliminary status: "+statusText].join("\n")});
+ if(error){console.error("Delivery check could not be saved",error);alert("Your delivery result is shown, but the request could not be saved. Please contact EMD on WhatsApp.");return;}
  showSubmission({id:ref,message:inZone?"Your location is in our preliminary delivery area. Please confirm the exact address with our team.":"Delivery is not currently listed for this location. We will try to expand soon.",whatsapp:msg,status:inZone?"available":"unavailable",heading:inZone?"Delivery may be available":"Delivery not available yet"});
 });
 
