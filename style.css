@@ -379,3 +379,60 @@ nav>a:not(.nav-cta):hover{color:#3158f5}
  .partner-card-grid{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* EMD PHARMA global emerald-green and white theme */
+:root{--green:#168447;--deep:#105e34;--mint:#eaf7ef;--ink:#173322;--muted:#687a6d;--line:#dcebe0;--white:#fff}
+.topbar{background:#105e34!important;color:#e7fff0}
+.hero{background:radial-gradient(ellipse at 82% 35%,rgba(22,132,71,.13),transparent 31%),linear-gradient(120deg,#f3fbf5 0%,#fff 50%,#edf8f0 100%)}
+.eyebrow,.section-kicker{color:#168447}
+.eyebrow{border-color:#dcebe0;background:#fff}
+.eyebrow i{background:#168447;box-shadow:0 0 0 5px #e1f3e7}
+.hero h1{color:#10331f}.hero h1 em,h2 em,.section h2 em,.why-copy h2 em,.enquiry-copy h2 em,.faq-grid h2 em{color:#168447}
+.btn-primary,.nav-cta{background:linear-gradient(120deg,#168447,#105e34);box-shadow:0 10px 25px #16844724}
+.btn-primary:hover,.nav-cta:hover{background:#105e34}
+.btn-outline{border-color:#d3e6d9;color:#28583a}
+nav>a:not(.nav-cta):hover,.text-link,.wholesale-card a,.service-arrow,.service-graphic,.value-icon,.scroll-cue b,.note-icon{color:#168447}
+.hero-note .note-icon,.pulse-icon,.mini-pill,.delivery-icon,.mini-icon,.menu-toggle{background:#eaf7ef;color:#168447}
+.hero-grid .hero-note{color:#6d7e72}
+.orbit{border-color:#cfe6d5}.orbit-one,.orbit-two{border-color:#cfe6d5}
+.medical-symbol{background:linear-gradient(145deg,#168447,#07583f);box-shadow:0 30px 80px #07583f30}
+.glass-card{box-shadow:0 15px 40px #174d3015}
+.card-back .mini-line{background:#dcebe0}
+.mini-pill{background:#eaf7ef;color:#168447}
+.status-dot{background:#168447}
+.hero-bottom{border-color:#dcebe0}
+.trust-strip{border-color:#e4eee6}.trust-inner b{color:#31543c}
+.wholesale-section,.delivery-section,.policy-hub,.order-tracking-section{background:#f4faf5}
+.wholesale-card-main{background:linear-gradient(145deg,#105e34,#168447)}
+.wholesale-icon,.wholesale-card a{color:#168447}.wholesale-card-main .wholesale-icon{color:#fff}
+.service-feature{background:linear-gradient(145deg,#eaf7ef,#fff);border-color:#dcebe0}
+.graphic-network i{background:#a8d8b8;border-color:#eaf7ef}.graphic-network b{border-color:#83bf97}
+.why-visual{background:radial-gradient(circle at 50% 45%,#fff 0,#e9f7ed 54%,#d9f0df 100%)}
+.why-ring{border-color:#9bceaa;box-shadow:0 0 0 35px #1684470e,0 0 0 70px #16844708}
+.why-center{background:linear-gradient(145deg,#105e34,#168447);box-shadow:0 22px 55px #16844735}
+.join-banner,.contact-section{background:linear-gradient(115deg,#105e34,#168447);color:#fff}
+.join-banner h2,.contact-section h2{color:#fff}
+.join-banner h2 em,.contact-section h2 em{color:#c6f0d1}
+.join-banner p,.contact-section p{color:#e0f2e5}
+.banner-orb{border-color:#ffffff35;box-shadow:0 0 0 45px #ffffff0c,0 0 0 90px #ffffff08}
+.enquiry-form,.delivery-card,.tracking-card{border-color:#dcebe0;box-shadow:0 18px 48px #135d2b0d}
+.enquiry-form input,.enquiry-form select,.enquiry-form textarea,.delivery-form input,.tracking-form input{border-color:#dce8df;background:#fbfdfb}
+.enquiry-form input:focus,.enquiry-form select:focus,.enquiry-form textarea:focus,.delivery-form input:focus,.tracking-form input:focus{border-color:#168447;box-shadow:0 0 0 4px #16844717}
+.form-head strong{color:#173322}
+.delivery-result.available{background:#eaf8f1;border-color:#b9e3cd;color:#176747}
+.tracking-points span{color:#168447;background:#eaf7ef}
+.policy-card:hover{border-color:#8ac7a0;box-shadow:0 18px 42px #135d2b12}
+.partner-card:before{background:linear-gradient(90deg,#105e34,#168447,#7acb91)}
+.partner-chip{color:#168447;background:#eaf7ef;border-color:#dcebe0}
+.partner-card-foot,.support-stat strong{color:#168447}
+.support-stat{background:#f4faf5}
+.footer{background:#103d25;color:#eaf7ef}
+.footer-main,.footer-bottom{border-color:#ffffff26}
+.footer a,.footer-bottom a{color:#d1eed9}
+.footer-links a:hover,.footer-bottom a:hover{color:#b9ebc8}
+.floating-contact{background:#168447;box-shadow:0 12px 28px #16844745}
+.install-app{background:#105e34}
+.submission-dialog h2{color:#173322}
+.submission-dialog.status-success,.submission-dialog.status-available{border-top-color:#168447}
+@media(max-width:700px){nav{background:#fff}.menu-toggle{background:#eaf7ef}.menu-toggle span{background:#105e34}}
