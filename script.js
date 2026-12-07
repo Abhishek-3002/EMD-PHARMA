@@ -203,3 +203,76 @@ if("IntersectionObserver" in window){
 let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;const b=$("installApp");if(b)b.hidden=false;});
 $("installApp")?.addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installApp").hidden=true;});
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+
+// Unified EMD Connect Desk — one public form routes all request types into the admin inbox.
+$("connectForm")?.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  if(!form.reportValidity())return;
+  const d=Object.fromEntries(new FormData(form).entries());
+  const ref=makeId("EMD");
+  const type=String(d.request_type||"general_support");
+  const labels={
+    business_enquiry:"Business / Wholesale Enquiry",
+    partner_registration:"Medical Store Registration",
+    product_enquiry:"Product / Bulk Requirement",
+    delivery_help:"Delivery Area / Address Query",
+    complaint:"Complaint / Support",
+    feedback:"Feedback / Suggestion"
+  };
+  const title=labels[type]||"EMD Website Request";
+  const details=[
+    "Request type: "+title,
+    "Business: "+(d.business||"Not provided"),
+    "City / Village: "+(d.city||"Not provided"),
+    "PIN: "+(d.pin||"Not provided"),
+    "Address: "+(d.address||"Not provided"),
+    "Reference: "+(d.reference||"Not provided"),
+    "Message: "+d.details
+  ].join("\\n");
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Submitting request…";
+  try{
+    const {error}=await supabase.from("support_requests").insert({
+      reference_number:ref,
+      request_type:type,
+      name:d.name,
+      phone:d.phone,
+      subject:title,
+      details
+    });
+    if(error)throw error;
+    if(["business_enquiry","partner_registration","product_enquiry"].includes(type)){
+      const {error:businessError}=await supabase.from("business_enquiries").insert({
+        enquiry_number:ref,
+        business_name:d.business||"Not provided",
+        contact_name:d.name,
+        phone:d.phone,
+        city:[d.city,d.pin,d.address].filter(Boolean).join(", "),
+        enquiry_type:title,
+        message:details
+      });
+      if(businessError)console.warn("Support request saved; business enquiry mirror was not saved:",businessError);
+    }
+    const whatsapp=[
+      "EMD PHARMA — "+title,
+      "Reference ID: "+ref,
+      "Name: "+d.name,
+      "Mobile: "+d.phone,
+      "Business: "+(d.business||"Not provided"),
+      "City / Village: "+(d.city||"Not provided"),
+      "PIN: "+(d.pin||"Not provided"),
+      "Address: "+(d.address||"Not provided"),
+      "Earlier reference: "+(d.reference||"Not provided"),
+      "Message: "+d.details
+    ].join("\\n");
+    form.reset();
+    showSubmission({id:ref,message:"Your request has been saved in the EMD Connect Desk. Keep this reference ID for follow-up.",whatsapp});
+  }catch(error){
+    console.error("EMD Connect Desk submission failed:",error);
+    alert("Your request could not be saved. Please try again or contact EMD on WhatsApp.");
+  }finally{
+    button.disabled=false;button.innerHTML='Submit Request <span>↗</span>';
+  }
+});
