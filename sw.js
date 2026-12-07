@@ -1,4 +1,4 @@
-const CACHE="emd-pharma-v11";
+const CACHE="emd-pharma-v12";
 const FILES=[
   "./","./index.html","./order-desk.html","./style.css","./script.js",
   "./store.html","./store.css","./store.js","./account.html","./account.css","./account.js",
