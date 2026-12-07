@@ -20,7 +20,29 @@ function notice(message,isError=false){const n=$("notice");n.textContent=message
 function loginCountdown(){clearInterval(otpTimer);otpLeft=60;const b=$("resendOtp");b.disabled=true;const tick=()=>{b.textContent=otpLeft>0?"Resend OTP in "+otpLeft+"s":"Resend OTP";b.disabled=otpLeft>0;if(otpLeft<=0){clearInterval(otpTimer);return;}otpLeft--;};tick();otpTimer=setInterval(tick,1000);}
 async function adminProfile(id){const {data,error}=await supabase.from("profiles").select("id,role,email,full_name").eq("id",id).single();if(error||data?.role!=="admin")return null;return data;}
 function showApp(profile){user=profile;$("loginView").hidden=true;$("appView").hidden=false;$("adminEmail").textContent=profile.email||"Admin account";$("headerEmail").textContent=profile.email||"Admin";loadOverview();}
-async function sendOtp(){const email=$("loginEmail").value.trim().toLowerCase();if(!email)return;const b=$("sendOtp");b.disabled=true;b.textContent="Sending secure OTP…";$("loginError").textContent="";try{const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});if(error)throw error;otpEmail=email;$("emailStep").hidden=true;$("otpStep").hidden=false;$("otpSentTo").textContent="A one-time code was sent to "+email+". Check your inbox and spam folder.";$("loginOtp").focus();loginCountdown();}catch(e){$("loginError").textContent=e.message||"Could not send OTP.";}finally{b.disabled=false;b.innerHTML="Send secure OTP <span>→</span>";}}
+function explainOtpError(error){
+ const raw=String(error?.message||"Could not send OTP.");
+ const m=raw.toLowerCase();
+ if(m.includes("email address not authorized")||m.includes("not authorized"))return "Supabase email delivery is not configured for this address. Configure custom SMTP in Supabase → Authentication → SMTP Settings. The default sender only sends to authorised project-team addresses.";
+ if(m.includes("rate limit")||m.includes("too many"))return "OTP email limit reached. Wait before retrying, or configure custom SMTP and review Authentication → Rate Limits.";
+ if(m.includes("user not found")||m.includes("signup is disabled"))return "This email has no active Supabase Auth user. Check Authentication → Users; do not create a second admin profile.";
+ if(m.includes("invalid email"))return "Please enter the correct admin email address.";
+ if(m.includes("fetch")||m.includes("network"))return "Could not reach Supabase. Check your internet connection and try again.";
+ return raw+" — If this continues, check Supabase Authentication logs and SMTP settings.";
+}
+async function sendOtp(){
+ const email=$("loginEmail").value.trim().toLowerCase();
+ if(!email){$("loginError").textContent="Enter the authorised EMD admin email first.";return;}
+ const b=$("sendOtp");b.disabled=true;b.textContent="Sending secure OTP…";$("loginError").textContent="";
+ try{
+  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+  if(error)throw error;
+  otpEmail=email;$("emailStep").hidden=true;$("otpStep").hidden=false;
+  $("otpSentTo").textContent="OTP request accepted for "+email+". Check Inbox, Spam and Promotions. If the email contains a sign-in link instead of a code, the Supabase Email OTP template must use {{ .Token }}.";
+  $("loginOtp").focus();loginCountdown();
+ }catch(e){$("loginError").textContent=explainOtpError(e);}
+ finally{b.disabled=false;b.innerHTML="Send secure OTP <span>→</span>";}
+}
 $("loginForm").addEventListener("submit",e=>{e.preventDefault();sendOtp();});
 $("verifyOtp").addEventListener("click",async()=>{const b=$("verifyOtp"),token=$("loginOtp").value.trim();if(!token)return;b.disabled=true;b.textContent="Verifying…";$("loginError").textContent="";try{const {data,error}=await supabase.auth.verifyOtp({email:otpEmail,token,type:"email"});if(error)throw error;const profile=await adminProfile(data.user.id);if(!profile){await supabase.auth.signOut();throw new Error("This account is not authorised for EMD Admin access.");}clearInterval(otpTimer);showApp(profile);}catch(e){$("loginError").textContent=e.message||"OTP verification failed.";}finally{b.disabled=false;b.textContent="Verify & open Admin Desk →";}});
 $("resendOtp").addEventListener("click",sendOtp);$("changeEmail").addEventListener("click",()=>{clearInterval(otpTimer);$("otpStep").hidden=true;$("emailStep").hidden=false;$("loginOtp").value="";$("loginError").textContent="";});
