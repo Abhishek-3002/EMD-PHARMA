@@ -29,7 +29,7 @@ function showLoginError(message){$("loginError").textContent=message;}
 $("googleLogin").addEventListener("click",async()=>{
  const b=$("googleLogin");b.disabled=true;b.textContent="Connecting to Google…";showLoginError("");
  try{
-  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
   if(error)throw error;
  }catch(err){showLoginError(err.message||"Google sign-in could not start.");b.disabled=false;b.innerHTML='<span aria-hidden="true">G</span> Continue with Google';}
 });
@@ -37,7 +37,7 @@ supabase.auth.onAuthStateChange(async(event,session)=>{
  if(!session?.user)return;
  if(event!=="SIGNED_IN"&&event!=="INITIAL_SESSION"&&event!=="TOKEN_REFRESHED")return;
  const profile=await adminProfile(session.user.id,session.user.email);
- if(!profile){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");return;}
+ if(!profile){void supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");return;}
  showApp(profile);
 });
 async function signOut(){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;$("loginError").textContent="";}
@@ -138,5 +138,5 @@ $("showManualOrder").addEventListener("click",()=>{$("manualOrderForm").hidden=f
 $("cancelManualOrder").addEventListener("click",()=>{$("manualOrderForm").reset();$("manualOrderForm").hidden=true;});
 $("manualOrderForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries()),name=$("manualProductName").value.trim(),sku=$("manualProductSku").value.trim()||"MANUAL-"+Date.now().toString().slice(-6),qty=Number($("manualProductQty").value),mrp=Number($("manualProductMrp").value);if(!name||qty<=0||mrp<=0){notice("Enter product, quantity and exact MRP.",true);return;}const total=Number((mrp*.85*qty).toFixed(2)),id=crypto.randomUUID(),orderNo="EMD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();const item={product_id:null,sku,name,quantity:qty,mrp,discount_percent:15,discounted_rate:Number((mrp*.85).toFixed(2)),line_total:total};try{const {error}=await supabase.from("store_orders").insert({id,order_number:orderNo,customer_id:null,customer_name:d.customer_name,customer_phone:d.customer_phone,delivery_address:d.delivery_address||"",notes:d.notes||"",items_json:[item],order_total:total,order_status:"new"});if(error)throw error;const child=await supabase.from("store_order_items").insert({order_id:id,product_id:null,sku,product_name:name,quantity:qty});if(child.error)console.warn("Order saved; item detail sync needs review",child.error);await audit("manual_order_create","store_orders",id,{order_number:orderNo});notice("Manual order saved: "+orderNo);f.reset();$("manualOrderForm").hidden=true;await loadSection("orders");await loadOverview();}catch(e){notice("Order could not be saved: "+e.message,true);}});
 async function loadCustomers(){return loadSection("customers");}
-(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){const profile=await adminProfile(session.user.id,session.user.email);if(profile)showApp(profile);else{await supabase.auth.signOut();showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");}}})();
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){const profile=await adminProfile(session.user.id,session.user.email);if(profile)showApp(profile);else{void supabase.auth.signOut();showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");}}})();
 setInterval(()=>{if(user&&currentView==="overview")loadOverview();},60000);
