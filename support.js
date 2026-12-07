@@ -2,32 +2,11 @@ import { supabase } from "./supabase-client.js";
 const $=id=>document.getElementById(id);
 const setMessage=(message,type="")=>{const el=$("supportMessage");el.textContent=message;el.className="support-message "+type;};
 const categories={order_help:"Order Help",delivery_help:"Delivery Help",payment_help:"Payment Help",return_exchange:"Return & Exchange",damaged_product:"Damaged Product",missing_items:"Missing Items",wrong_product:"Wrong Product",product_enquiry:"Product Enquiry",stock_enquiry:"Stock Enquiry",billing_help:"Invoice & GST",account_help:"Account Help",login_help:"Login & OTP",business_enquiry:"Business Enquiry",general_support:"Other Support"};
-let pendingEmail="";
 let currentUser=null;
 $("supportYear").textContent=new Date().getFullYear();
-
-$("sendOtpForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
- pendingEmail=String(new FormData(form).get("email")).trim().toLowerCase();
- const btn=form.querySelector("button");btn.disabled=true;btn.textContent="Sending OTP…";setMessage("");
- try{
-  const {error}=await supabase.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true}});
-  if(error)throw error;
-  $("sendOtpForm").hidden=true;$("verifyOtpForm").hidden=false;
-  setMessage("A verification code has been sent to "+pendingEmail+". Check your inbox and spam folder.","success");
- }catch(err){setMessage(err.message||"Could not send OTP. Please try again.");}
- finally{btn.disabled=false;btn.textContent="Send Login OTP →";}
-});
-$("backToEmail").addEventListener("click",()=>{$("verifyOtpForm").hidden=true;$("sendOtpForm").hidden=false;setMessage("");});
-$("verifyOtpForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;
- const token=String(new FormData(form).get("token")).trim();const btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Verifying…";
- try{
-  const {data,error}=await supabase.auth.verifyOtp({email:pendingEmail,token,type:"email"});
-  if(error)throw error;currentUser=data.user;await showTicketPanel();
- }catch(err){setMessage(err.message||"OTP verification failed. Please check the code.");}
- finally{btn.disabled=false;btn.textContent="Verify & Login →";}
-});
+$("sendOtpForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;const d=Object.fromEntries(new FormData(form).entries()),btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Signing in…";setMessage("");try{const {data,error}=await supabase.auth.signInWithPassword({email:String(d.email).trim().toLowerCase(),password:d.password});if(error)throw error;currentUser=data.user;await showTicketPanel();}catch(err){setMessage(err.message==="Invalid login credentials"?"Email or password is incorrect. If you are new, create an EMD account first.":err.message||"Login failed.");}finally{btn.disabled=false;btn.textContent="Login to Help Desk →";}});
+$("forgotHelpPassword").addEventListener("click",async()=>{const email=$("sendOtpForm").elements.email.value.trim().toLowerCase();if(!email){setMessage("Enter your registered email first.");return;}try{const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/account.html#reset"});if(error)throw error;setMessage("If this account exists, a secure password reset link has been requested. Check Inbox and Spam.","success");}catch(err){setMessage(err.message||"Could not request password reset.");}});
+$("accountHelpForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget;if(!f.reportValidity())return;const d=Object.fromEntries(new FormData(f).entries()),ref="ACC-"+Date.now().toString(36).toUpperCase();const b=f.querySelector('[type="submit"]');b.disabled=true;b.textContent="Submitting…";try{const {error}=await supabase.from("support_requests").insert({reference_number:ref,request_type:"account_help",name:d.email,phone:d.phone,subject:d.issue,details:d.details+" | Registered email: "+d.email});if(error)throw error;$("accountHelpMessage").textContent="Request received. Your reference ID is "+ref+". EMD support will review it.";f.reset();}catch(err){$("accountHelpMessage").textContent="Could not submit the request: "+(err.message||"Please contact EMD on WhatsApp.");}finally{b.disabled=false;b.textContent="Submit Account Help Request →";}});
 async function showTicketPanel(){
  const {data:{user}}=await supabase.auth.getUser();currentUser=user;
  if(!user){$("authPanel").hidden=false;$("ticketPanel").hidden=true;return;}
