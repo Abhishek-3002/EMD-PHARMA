@@ -65,8 +65,9 @@ bindForm("careerForm","CAR","Career application",d=>["Name: "+d.name,"Mobile: "+
 bindForm("partnerForm","PAR","Partner connection request",d=>["Name: "+d.name,"Mobile: "+d.phone,"Business: "+d.business,"Address: "+d.address,"PIN: "+d.pin,"Email: "+(d.email||"Not provided")],{after:async(d,ref)=>{const {error}=await supabase.from("business_enquiries").insert({enquiry_number:ref,business_name:d.business,contact_name:d.name,phone:d.phone,email:d.email||null,city:d.address,enquiry_type:"Medical store registration",message:"PIN: "+d.pin});if(error)throw error;const {error:supportError}=await supabase.from("support_requests").insert({reference_number:ref+"-REG",request_type:"partner_registration",name:d.name,phone:d.phone,subject:d.business,details:"Address: "+d.address+" | PIN: "+d.pin});if(supportError)throw supportError;
   window.partnerDetails=d;window.partnerCardNo=ref;
   const fields=[["Name",d.name],["Mobile",d.phone],["Business",d.business],["Address",d.address],["PIN Code",d.pin],["Email",d.email||"Not provided"]];
-  $("partnerCardDetails").innerHTML=fields.map(([k,v])=>"<div><small>"+k+"</small><strong>"+escapeHTML(v)+"</strong></div>").join("");
-  $("partnerCardNumber").textContent=ref;$("partnerCardWrap").hidden=false;
+  if($("partnerCardDetails"))$("partnerCardDetails").innerHTML=fields.map(([k,v])=>"<div><small>"+k+"</small><strong>"+escapeHTML(v)+"</strong></div>").join("");
+  if($("partnerCardNumber"))$("partnerCardNumber").textContent=ref;
+  if($("partnerCardWrap"))$("partnerCardWrap").hidden=false;
 }});
 function escapeHTML(v){const e=document.createElement("span");e.textContent=String(v);return e.innerHTML;}
 function drawPartnerCard(){
