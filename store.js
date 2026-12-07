@@ -1,12 +1,25 @@
 import { supabase } from "./supabase-client.js";
 import { CIPLA_PRODUCTS } from "./cipla-products.js";
 const $=id=>document.getElementById(id);
-let products=[],cart=new Map(),storeMode="enquiry_only",confirmationTimer=null,confirmationTab=null,confirmationUrl="";
+let products=[],cart=new Map(),storeMode="enquiry_only",confirmationUrl="";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const el=$("storeToast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800);}
-function showOrderConfirmation(orderNo,url){confirmationUrl=url;$("confirmationOrderNo").textContent=orderNo;$("orderConfirmation").hidden=false;document.body.classList.add("confirmation-open");let left=5;$("confirmationCountdown").textContent="WhatsApp will open in "+left+" seconds…";clearInterval(confirmationTimer);confirmationTimer=setInterval(()=>{left--;if(left>0){$("confirmationCountdown").textContent="WhatsApp will open in "+left+" seconds…";return;}clearInterval(confirmationTimer);openOrderWhatsApp();},1000);}
-function openOrderWhatsApp(){clearInterval(confirmationTimer);if(!confirmationUrl)return;if(confirmationTab&&!confirmationTab.closed){confirmationTab.location.href=confirmationUrl;confirmationTab=null;$("orderConfirmation").hidden=true;document.body.classList.remove("confirmation-open");}else{window.location.href=confirmationUrl;}}
-function closeOrderConfirmation(){clearInterval(confirmationTimer);if(confirmationTab&&!confirmationTab.closed)confirmationTab.close();confirmationTab=null;$("orderConfirmation").hidden=true;document.body.classList.remove("confirmation-open");}
+function showOrderConfirmation(orderNo,url){
+ confirmationUrl=url;
+ $("confirmationOrderNo").textContent=orderNo;
+ $("confirmationCountdown").textContent="Your request is saved. You can share it with EMD on WhatsApp whenever you are ready.";
+ $("orderConfirmation").hidden=false;
+ document.body.classList.add("confirmation-open");
+ $("confirmationClose").focus();
+}
+function openOrderWhatsApp(){
+ if(!confirmationUrl)return;
+ window.open(confirmationUrl,"_blank","noopener,noreferrer");
+}
+function closeOrderConfirmation(){
+ $("orderConfirmation").hidden=true;
+ document.body.classList.remove("confirmation-open");
+}
 $("confirmationWhatsApp").addEventListener("click",openOrderWhatsApp);
 $("confirmationClose").addEventListener("click",closeOrderConfirmation);
 
@@ -74,8 +87,7 @@ $("checkoutForm").addEventListener("submit",async e=>{
  const id=crypto.randomUUID(),date=new Date().toISOString().slice(0,10).replaceAll("-","");
  const orderNo="EMD-"+date+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
  $("submitRequest").disabled=true;$("submitRequest").textContent="Saving request…";
- confirmationTab=window.open("about:blank","_blank");if(confirmationTab)confirmationTab.opener=null;
- try{
+  try{
   const {data:{user:authUser}}=await supabase.auth.getUser();
   const fullAddress=[d.business_name,d.delivery_address,d.city,"PIN "+d.pin].filter(Boolean).join(", ");
   const {error}=await supabase.from("store_orders").insert({
@@ -91,7 +103,7 @@ $("checkoutForm").addEventListener("submit",async e=>{
   if(childRows.length){const child=await supabase.from("store_order_items").insert(childRows);if(child.error)console.warn("Order saved; child product rows need review:",child.error);}
   const msg=["EMD STORE — PRODUCT AVAILABILITY REQUEST","Reference: "+orderNo,"Business: "+d.business_name,"Contact: "+d.customer_name,"Mobile: "+d.customer_phone,"Email: "+(d.customer_email||"Not provided"),"Full address: "+fullAddress,"Selected products:",...items.map(x=>x.sku+" | "+x.name+" | "+x.molecule+" | "+x.dosage_form+" | Qty: "+x.quantity),"Note: "+(d.notes||"None"),"This is an enquiry only. Stock, price, licence eligibility, prescription requirements and any supply must be confirmed by EMD PHARMA."].join("\n");
   cart.clear();renderCart();form.reset();setCart(false);showOrderConfirmation(orderNo,"https://wa.me/917357204736?text="+encodeURIComponent(msg));
- }catch(err){console.error(err);if(confirmationTab&&!confirmationTab.closed)confirmationTab.close();confirmationTab=null;toast("Could not save request. Please try again.");}
+ }catch(err){console.error(err);toast("Could not save request. Please try again.");}
  finally{$("submitRequest").disabled=false;$("submitRequest").textContent="Submit availability request ↗";}
 });
 load();
