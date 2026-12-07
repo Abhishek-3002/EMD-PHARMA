@@ -44,3 +44,53 @@ body{background:#fff;color:#17213d}
 .store-footer a{color:#aebfff}
 
 .emd-price{display:grid;gap:5px;margin:12px 0 14px;padding:10px 11px;background:#f2eee6;border-left:2px solid var(--copper);font-size:10px;color:#6f7169}.emd-price strong{font-size:11px;color:var(--forest);line-height:1.5}.product-info{display:flex;flex-direction:column}.product-info .add-button{margin-top:auto}
+
+/* EMD STORE emerald identity — remove legacy blue button palette */
+:root{--forest:#105e34;--forest2:#168447;--copper:#168447;--paper:#f5fbf6;--white:#fff;--ink:#173322;--muted:#718178;--line:#dcebe0;--blue:#168447;--cyan:#7acb91;--ice:#eaf7ef;--navy:#105e34}
+body{background:#fff;color:#173322}
+.store-header{background:#fff;border-color:#dcebe0}
+.store-brand span{color:#168447}
+.cart-button,.submit-request{background:linear-gradient(120deg,#168447,#105e34);color:#fff}
+.cart-button:hover,.submit-request:hover{background:#105e34}
+.cart-button span{background:#c6f0d1;color:#105e34}
+.store-hero{background:radial-gradient(ellipse at 80% 20%,#d8f0df 0,transparent 34%),linear-gradient(115deg,#105e34 0%,#168447 68%,#0b5733 100%);color:#fff}
+.eyebrow,.store-hero .eyebrow{color:#168447}
+.store-hero .eyebrow{color:#c6f0d1}
+.store-hero h1 em,.catalogue-heading h2 em{color:#8dd6a2}
+.hero-link{color:#d4f2dc;border-color:#9bd3ac}
+.aside-index,.hero-aside small{color:#c6f0d1}
+.aside-mark{background:linear-gradient(145deg,#fff,#dff4e5);color:#105e34;box-shadow:18px 18px 0 #8dd6a2}
+.aside-mark span{color:#168447}
+.hero-aside{background:#0d4f30;color:#fff;border-radius:20px;padding:24px 18px 24px 28px;box-shadow:0 24px 55px #052e1d45}
+.hero-aside p{color:#e5f6e9}
+.store-notice{background:#eaf7ef;border-color:#d1ead8}
+.store-notice strong{color:#105e34}.store-notice span{color:#536b5b}
+.search-box,.catalogue-tools select{background:#fff;border-color:#dcebe0}
+.search-box:focus-within{border-color:#168447;box-shadow:0 0 0 3px #16844718}
+.search-box span{color:#168447}
+.product-card{border-color:#dcebe0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px #174d3008}
+.product-card:hover{border-color:#8ac7a0;box-shadow:0 20px 42px #135d2b14}
+.product-image{background:linear-gradient(145deg,#f4faf5,#eaf7ef)}
+.product-placeholder{background:#eaf7ef;color:#168447;border-radius:50%;width:84px;height:84px;display:grid;place-items:center}
+.product-meta,.product-pack{color:#168447}
+.product-info h3{color:#173322}
+.add-button{background:#eaf7ef;color:#168447;border-color:#b9dfc3;border-radius:9px}
+.add-button:hover,.add-button.added{background:#168447;color:#fff;border-color:#168447}
+.cart-panel{background:#fff}
+.cart-head{background:#eff9f2}
+.close-button,.quantity-control button{color:#168447;border-color:#dcebe0}
+.checkout-form input,.checkout-form textarea{border-color:#dcebe0;background:#fbfdfb}
+.checkout-form input:focus,.checkout-form textarea:focus{border-color:#168447;box-shadow:0 0 0 3px #16844718}
+.submit-request{border-radius:10px}
+.fine-print{color:#728177}
+.store-toast{background:#105e34;color:#fff;border-radius:10px}
+.store-footer{background:#103d25;color:#eaf7ef}
+.store-footer a{color:#b8efc8}
+.store-3d-art{position:absolute;inset:0;pointer-events:none;perspective:700px}
+.store-3d-art span{position:absolute;display:grid;place-items:center;width:52px;height:52px;border:1px solid #ffffff50;border-radius:17px;background:linear-gradient(145deg,#ffffff50,#ffffff12);backdrop-filter:blur(10px);box-shadow:0 16px 32px #052b1d55;font-size:26px;animation:store-float 5s ease-in-out infinite}
+.store-3d-art span:nth-child(1){right:10px;top:5px;transform:rotateY(20deg) rotateZ(-9deg)}
+.store-3d-art span:nth-child(2){right:72px;bottom:5px;animation-delay:-1.7s;transform:rotateY(-18deg) rotateZ(8deg)}
+.store-3d-art span:nth-child(3){left:10px;bottom:20px;animation-delay:-2.6s;transform:rotateX(15deg) rotateZ(-6deg)}
+@keyframes store-float{50%{translate:0 -13px}}
+@media(max-width:620px){.store-3d-art span{width:39px;height:39px;font-size:20px}.store-3d-art span:nth-child(1){right:0;top:0}.store-3d-art span:nth-child(2){right:54px;bottom:0}.store-3d-art span:nth-child(3){left:0;bottom:15px}}
+@media(prefers-reduced-motion:reduce){.store-3d-art span{animation:none}}
