@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#168447">
+<meta name="description" content="EMD PHARMA Help & Support Centre — order, delivery, payment, account and business assistance.">
+<title>Help & Support | EMD PHARMA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="support.css">
+</head>
+<body class="support-page">
+<div class="topbar"><div class="container topbar-inner"><span>EMERALD MEDICAL DISTRIBUTORS</span><span class="topbar-contact"><a href="tel:8000540156">Call: 8000540156</a> · <a href="https://wa.me/917357204736" target="_blank" rel="noopener">WhatsApp: 7357204736</a></span></div></div>
+<header class="header"><div class="container nav-wrap"><a class="brand" href="index.html"><img class="brand-logo" src="assets/emd-pharma-logo.svg" alt="EMD PHARMA"></a><a class="nav-cta" href="index.html">Back to Website ↗</a></div></header>
+<main>
+<section class="help-hero"><div class="container help-hero-inner"><div><div class="section-kicker">EMD CUSTOMER CARE</div><h1>How can we<br><em>help you today?</em></h1><p>Find answers, track a support request, or connect with the EMD PHARMA team.</p><div class="help-search"><span>⌕</span><input id="helpSearch" type="search" placeholder="Search order, delivery, payment, return..." aria-label="Search help topics"></div><div class="help-hero-actions"><a class="btn btn-primary" href="#create-ticket">Raise a Support Ticket →</a><a class="btn btn-outline" href="https://wa.me/917357204736?text=Hello%20EMD%20PHARMA%2C%20I%20need%20support." target="_blank" rel="noopener">WhatsApp Support ↗</a></div></div><div class="help-hero-card"><div class="help-headset">♧</div><span class="live-pill"><i></i> Support requests open 24/7</span><h3>EMD Help Desk</h3><p>Submit a request anytime. Our team will respond during business working hours.</p><div class="help-contact-row"><a href="tel:8000540156">☎ Call EMD</a><a href="mailto:Emdpharmateam@gmail.com">✉ Email EMD</a></div></div></div></section>
+<section class="help-category-section"><div class="container"><div class="help-section-head"><div><div class="section-kicker">SUPPORT CATEGORIES</div><h2>What do you need <em>help with?</em></h2></div><p>Choose a category to start a support request.</p></div>
+<div class="help-category-grid" id="helpCategoryGrid">
+<button class="help-category" data-category="order_help"><span>▣</span><b>Order Help</b><small>Order status, changes and cancellation</small></button>
+<button class="help-category" data-category="delivery_help"><span>⌖</span><b>Delivery Help</b><small>Delivery status, address and route</small></button>
+<button class="help-category" data-category="payment_help"><span>₹</span><b>Payment Help</b><small>Payment confirmation and pending dues</small></button>
+<button class="help-category" data-category="return_exchange"><span>↺</span><b>Return & Exchange</b><small>Return eligibility and exchange requests</small></button>
+<button class="help-category" data-category="damaged_product"><span>⚠</span><b>Damaged Product</b><small>Report damaged or leaking packages</small></button>
+<button class="help-category" data-category="missing_items"><span>▤</span><b>Missing Items</b><small>Short supply or missing item report</small></button>
+<button class="help-category" data-category="wrong_product"><span>⇄</span><b>Wrong Product</b><small>Incorrect item received</small></button>
+<button class="help-category" data-category="product_enquiry"><span>⌕</span><b>Product Enquiry</b><small>Availability and product information</small></button>
+<button class="help-category" data-category="stock_enquiry"><span>▦</span><b>Stock Enquiry</b><small>Wholesale stock availability request</small></button>
+<button class="help-category" data-category="billing_help"><span>▧</span><b>Invoice & GST</b><small>Invoice, billing and GST queries</small></button>
+<button class="help-category" data-category="account_help"><span>♙</span><b>Account Help</b><small>Profile and registered details</small></button>
+<button class="help-category" data-category="general_support"><span>☏</span><b>Other Support</b><small>Website, feedback and other queries</small></button>
+</div><p id="noSearchResults" class="no-search-results" hidden>No matching help topics found. Try another search or contact our support team.</p></div></section>
+<section class="help-ticket-section" id="create-ticket"><div class="container help-ticket-grid"><div class="help-ticket-copy"><div class="section-kicker">CREATE A SUPPORT TICKET</div><h2>We’re here to<br><em>make it easier.</em></h2><p>Sign in with your email OTP to create a ticket and securely view your own support history.</p><ul><li>Unique ticket reference for every request</li><li>View status updates after login</li><li>Private ticket history linked to your account</li><li>Contact the team through WhatsApp or phone</li></ul><div class="help-hours"><b>Customer care</b><span>Requests can be submitted 24/7. Team replies follow business availability.</span></div></div>
+<div class="help-panel">
+<div id="authPanel">
+<div class="help-panel-heading"><b>Customer Login</b><span>Email verification</span></div>
+<form id="sendOtpForm"><label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="btn btn-primary help-submit" type="submit">Send Login OTP →</button><p class="help-form-note">A one-time code will be sent to your email. Email OTP must be enabled in EMD's Supabase Auth settings.</p></form>
+<form id="verifyOtpForm" hidden><label>Enter 6-digit OTP<input name="token" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required placeholder="123456"></label><button class="btn btn-primary help-submit" type="submit">Verify & Login →</button><button class="text-button" id="backToEmail" type="button">Change email address</button></form>
+</div>
+<div id="ticketPanel" hidden>
+<div class="help-panel-heading"><b>Raise a Support Ticket</b><span id="signedInEmail"></span></div>
+<form id="ticketForm"><label>Your name<input name="name" required autocomplete="name" placeholder="Full name"></label><label>Mobile number<input name="phone" required inputmode="tel" autocomplete="tel" pattern="[0-9+\-\s]{8,16}" placeholder="Registered mobile number"></label><label>Support category<select name="category" id="ticketCategory" required><option value="">Select a category</option><option value="order_help">Order Help</option><option value="delivery_help">Delivery Help</option><option value="payment_help">Payment Help</option><option value="return_exchange">Return & Exchange</option><option value="damaged_product">Damaged Product</option><option value="missing_items">Missing Items</option><option value="wrong_product">Wrong Product</option><option value="product_enquiry">Product Enquiry</option><option value="stock_enquiry">Stock Enquiry</option><option value="billing_help">Invoice & GST</option><option value="account_help">Account Help</option><option value="login_help">Login & OTP</option><option value="business_enquiry">Business Enquiry</option><option value="general_support">Other Support</option></select></label><label>Order / Invoice reference (optional)<input name="reference" placeholder="Enter order or invoice number"></label><label>Describe your issue<textarea name="details" rows="4" required minlength="8" placeholder="Please explain how we can help..."></textarea></label><button class="btn btn-primary help-submit" id="submitTicket" type="submit">Create Support Ticket →</button><p class="help-form-note">Do not enter passwords, bank details, OTPs, or sensitive medical information.</p></form>
+<div class="ticket-success" id="ticketSuccess" hidden><div class="ticket-success-icon">✓</div><h3>Ticket created successfully</h3><p>Your support reference:</p><strong id="newTicketRef"></strong><button class="btn btn-outline" id="copyTicketRef" type="button">Copy Ticket ID</button></div>
+<div class="my-tickets"><div class="my-tickets-head"><b>My Support Tickets</b><button class="text-button" id="refreshTickets" type="button">Refresh ↻</button></div><div id="myTicketsList" class="my-tickets-list"><p class="empty-tickets">Your support history will appear here.</p></div></div>
+<button class="text-button signout-button" id="signOut" type="button">Sign out</button>
+</div>
+<p id="supportMessage" class="support-message" role="status" aria-live="polite"></p>
+</div></div></section>
+<section class="help-faq-section"><div class="container help-faq-grid"><div><div class="section-kicker">QUICK ANSWERS</div><h2>Frequently asked<br><em>questions.</em></h2><p>Some quick answers before you raise a ticket.</p></div><div class="help-faq-list" id="helpFaqList">
+<details data-search="track order order status reference"><summary>How can I track my EMD STORE order?<span>+</span></summary><p>Open the <a href="index.html#track-order">Track Order</a> section and enter your order reference and registered mobile number. For help, raise an Order Help ticket.</p></details>
+<details data-search="delivery availability village pin code"><summary>How do I check delivery availability?<span>+</span></summary><p>Use the delivery checker on the <a href="index.html#delivery">EMD PHARMA website</a>. The result is preliminary; the team must confirm the exact address and route.</p></details>
+<details data-search="payment pending payment receipt"><summary>What if my payment is not updated?<span>+</span></summary><p>Raise a Payment Help ticket and include your order reference and payment date. Never share UPI PIN, card details or banking passwords.</p></details>
+<details data-search="damaged wrong missing product return exchange"><summary>What if an item is damaged, missing or incorrect?<span>+</span></summary><p>Choose the matching category and describe the issue. Keep the outer packaging and invoice available for the team's review. Return or exchange is subject to applicable policy and confirmation.</p></details>
+<details data-search="invoice gst billing"><summary>How can I get invoice or GST assistance?<span>+</span></summary><p>Choose Invoice & GST and include the relevant order or invoice reference. The team will review your request.</p></details>
+<details data-search="login otp email account"><summary>I cannot log in or receive an OTP. What should I do?<span>+</span></summary><p>Check your email address and spam folder. If the code still does not arrive, contact EMD on WhatsApp or call support.</p></details>
+<details data-search="business registration medical store wholesale"><summary>How can a medical store connect with EMD PHARMA?<span>+</span></summary><p>Use the <a href="index.html#partner">Partner Registration</a> section or choose Business Enquiry in the support form.</p></details>
+<details data-search="medical advice prescription medicine dosage side effect"><summary>Can support provide medical advice or dosage guidance?<span>+</span></summary><p>No. This support centre is for business, order and website assistance only. For medicine use, dosage, side effects or emergencies, contact a qualified healthcare professional or emergency services.</p></details>
+</div></div></section>
+<section class="help-contact-band"><div class="container help-contact-inner"><div><div class="section-kicker">NEED A PERSON?</div><h2>Talk to the EMD <em>team.</em></h2><p>Choose the contact method that works for you.</p></div><div class="help-contact-buttons"><a class="btn btn-white" href="https://wa.me/917357204736?text=Hello%20EMD%20PHARMA%2C%20I%20need%20support." target="_blank" rel="noopener">WhatsApp 7357204736 ↗</a><a class="btn btn-white" href="tel:8000540156">Call 8000540156</a><a class="btn btn-white" href="mailto:Emdpharmateam@gmail.com">Email Support</a></div></div></section>
+</main>
+<footer class="footer"><div class="container footer-bottom"><span>© <span id="supportYear"></span> EMD PHARMA</span><span><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="grievance-policy.html">Grievance Policy</a></span><span>Designed by FIXBYTE INDIA</span></div></footer>
+<script type="module" src="support.js"></script>
+</body></html>
