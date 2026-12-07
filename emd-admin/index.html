@@ -71,4 +71,19 @@
 <section id="auditView" class="view"><div class="section-toolbar"><div><h2>Admin Activity Log</h2><p>Recent owner actions recorded in the database.</p></div><button class="soft-btn" data-refresh="audit">↻ Refresh</button></div><div class="panel"><div id="auditTable" class="table-wrap"></div></div></section>
 <div id="detailModal" class="modal" hidden><div class="modal-card"><button class="modal-close" id="closeDetail">×</button><div class="eyebrow">SUBMISSION DETAILS</div><h2 id="detailTitle">Record</h2><div id="detailBody" class="detail-body"></div></div></div>
 <footer class="main-footer">EMD PHARMA · Separate secure Admin Desk <span>Session protected</span></footer>
-</main></div><script type="module" src="admin.js"></script></body></html>
+</main></div><script>
+(()=>{const b=document.getElementById("googleLogin"),err=document.getElementById("loginError");if(!b)return;
+b.addEventListener("click",async e=>{
+ if(window.__emdAdminLoginReady)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ b.disabled=true;b.textContent="Connecting to Google…";if(err)err.textContent="";
+ try{
+  const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
+  const client=createClient("https://gedhpqkyofpkmdpclodr.supabase.co","sb_publishable_OB2c92m6se5IvhLoeRNeLg_-AV7Y_F-");
+  const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname}});
+  if(error)throw error;
+ }catch(ex){if(err)err.textContent="Google sign-in could not start: "+(ex?.message||"Please reload the page.");b.disabled=false;b.innerHTML='<span aria-hidden="true">G</span> Continue with Google';console.error("EMD fallback Google login:",ex);}
+},true);
+})();
+</script>
+<script type="module" src="admin.js"></script></body></html>
