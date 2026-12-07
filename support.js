@@ -82,3 +82,32 @@ $("helpSearch").addEventListener("input",e=>{
 });
 supabase.auth.getSession().then(({data})=>{if(data.session)showTicketPanel();});
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)showTicketPanel();});
+
+
+/* Guided FAQ assistant: deterministic answers, no medical advice or unsupported live claims. */
+const assistantReplies=[
+ {keys:["track","order status","order number"],answer:"To track an EMD STORE request, open the Track Order section and enter your order reference plus the registered mobile number. <a href='index.html#track-order'>Open Track Order ↗</a> If it still does not appear, create an Order Help ticket."},
+ {keys:["deliver","delivery","pin","village","address"],answer:"Use the delivery checker to make a preliminary location check. Final availability depends on your exact address and route confirmation. <a href='index.html#delivery'>Check delivery area ↗</a>"},
+ {keys:["payment","paid","upi","pending","due"],answer:"For a payment issue, create a Payment Help ticket and include your order reference and payment date. Never share your UPI PIN, OTP or bank password."},
+ {keys:["return","exchange","refund","cancel"],answer:"Return, exchange or cancellation requests depend on the order stage and applicable policy. Create a Return & Exchange ticket with your order reference so the team can review it."},
+ {keys:["damage","broken","leak","damaged"],answer:"Choose Damaged Product and describe the issue. Keep the invoice and outer packaging available for review. The EMD team will confirm the next steps."},
+ {keys:["missing","short","less item","quantity"],answer:"Choose Missing Items and mention the invoice/order reference, item name and quantity difference. The team will review the supply details."},
+ {keys:["wrong","incorrect"],answer:"Choose Wrong Product and share the item received and the item expected, along with your order reference."},
+ {keys:["invoice","gst","bill","billing"],answer:"Choose Invoice & GST and include your invoice or order reference. The team will review your billing query."},
+ {keys:["stock","available","availability","product"],answer:"For wholesale product availability, choose Product Enquiry or Stock Enquiry. Product supply and transactions are subject to applicable licences and approvals."},
+ {keys:["login","otp","account","email"],answer:"Check that you entered the correct email and look in your spam folder. If the OTP still does not arrive, contact EMD on WhatsApp or call 8000540156."},
+ {keys:["medical","dose","dosage","side effect","medicine advice"],answer:"This assistant cannot provide medical advice, dosage or treatment guidance. Please contact a qualified healthcare professional for medicine-related questions."}
+];
+function appendBotMessage(text,isUser=false){
+ const node=document.createElement("div");node.className=isUser?"user-message":"bot-message";
+ if(!isUser)node.innerHTML=text;else node.textContent=text;
+ $("assistantMessages").append(node);$("assistantMessages").scrollTop=$("assistantMessages").scrollHeight;
+}
+function answerBot(question){
+ const q=question.toLowerCase();const found=assistantReplies.find(item=>item.keys.some(key=>q.includes(key)));
+ appendBotMessage(found?found.answer:"I can help with order, delivery, payment, returns, damaged or missing items, invoice and account questions. Please choose a category above or <a href='#create-ticket'>raise a support ticket ↗</a>. You can also call 8000540156 or WhatsApp 7357204736.");
+}
+$("assistantToggle").addEventListener("click",()=>{const open=$("assistantWidget").hidden;$("assistantWidget").hidden=!open;$("assistantToggle").setAttribute("aria-expanded",String(open));if(open)$("assistantInput").focus();});
+$("assistantClose").addEventListener("click",()=>{$("assistantWidget").hidden=true;$("assistantToggle").setAttribute("aria-expanded","false");});
+$("assistantForm").addEventListener("submit",e=>{e.preventDefault();const input=$("assistantInput");const q=input.value.trim();if(!q)return;appendBotMessage(q,true);input.value="";answerBot(q);});
+document.querySelectorAll("[data-bot-question]").forEach(button=>button.addEventListener("click",()=>{const q=button.dataset.botQuestion;appendBotMessage(q,true);answerBot(q);}));
