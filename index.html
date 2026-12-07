@@ -36,7 +36,7 @@
       </a>
       <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav id="mainNav">
-        <a href="#home">Home</a><a href="store.html">EMD STORE</a><a href="account.html">Login / Register</a><a href="#track-order">Track Order</a><a href="help-center.html">Help & Support</a><a href="#wholesale">Wholesale</a><a href="#services">Services</a><a href="#connect">Delivery</a><a href="#contact">Contact</a><a class="nav-cta" href="#connect">Business Enquiry <span>↗</span></a>
+        <a href="#home">Home</a><a href="store.html">EMD STORE</a><a href="account.html">Login / Register</a><a href="#track-order">Track Order</a><a href="help-center.html">Help & Support</a><a href="#wholesale">Wholesale</a><a href="#services">Services</a><a href="#delivery-checker">Delivery</a><a href="#contact">Contact</a><a class="nav-cta" href="#connect">Business Enquiry <span>↗</span></a>
       </nav>
     </div>
   </header>
@@ -139,7 +139,28 @@
       </div>
     </section>
 
-    <section class="section order-tracking-section" id="track-order">
+    <section class="section delivery-check-section" id="delivery-checker">
+  <div class="container tracking-grid">
+    <div class="tracking-copy">
+      <div class="section-kicker">06 — DELIVERY AREA CHECK</div>
+      <h2>Check your<br><em>delivery location.</em></h2>
+      <p>Enter your PIN code or village / city name. This is a preliminary service-area check; the EMD team must confirm the exact address and route.</p>
+      <div class="tracking-points"><span>✓ PIN code or place name</span><span>✓ Preliminary coverage check</span><span>✓ Final team confirmation</span></div>
+    </div>
+    <div class="tracking-card">
+      <div class="form-head"><strong>EMD delivery area checker</strong><span>PIN or location</span></div>
+      <form id="deliveryForm" class="delivery-form">
+        <label>Village / Town / City<input name="village" autocomplete="address-level2" placeholder="Example: Bikaner, Nokha, Deshnok"></label>
+        <label>6-digit PIN code<input name="pin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Example: 334001"></label>
+        <button class="btn btn-primary submit-btn" type="submit">Check delivery availability ↗</button>
+      </form>
+      <div id="deliveryResult" class="delivery-result" aria-live="polite"></div>
+      <p class="form-disclaimer">A result is not a delivery guarantee. Exact address, route, applicable permissions and availability are confirmed by EMD PHARMA.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section order-tracking-section" id="track-order">
       <div class="container tracking-grid">
         <div class="tracking-copy">
           <div class="section-kicker">08 — ORDER TRANSPARENCY</div>
