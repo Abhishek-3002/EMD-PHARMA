@@ -15,3 +15,6 @@
 .form-grid select{width:100%;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfdfb;color:#193626;font-size:14px}.row-action,.save-status{font-size:10px;padding:9px 11px}
 
 #resetView .login-card{max-width:480px}#resetView .login-card label{display:grid;gap:8px;margin:16px 0;font-weight:700;color:#183b29}#resetView .login-card input{width:100%;padding:14px;border:1px solid #d8e5dc;border-radius:10px;font:inherit}#resetError{min-height:22px;margin-top:12px}
+
+/* WhatsApp AI Inbox */
+.wa-message{max-width:420px;margin:0 0 8px}.wa-message summary{cursor:pointer;color:#167747;font-weight:700}.wa-message pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8f6;padding:10px;border-radius:8px;max-width:380px;font:inherit;font-size:13px}.wa-message small{display:block;margin:5px 0;max-width:380px;overflow-wrap:anywhere}.wa-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:420px}.wa-actions .row-action{font-size:12px;padding:7px 9px}.wa-actions .danger{color:#b42318;border-color:#f1c7c4}.wa-actions button:disabled{opacity:.45;cursor:not-allowed}#whatsappTable td{vertical-align:top}
