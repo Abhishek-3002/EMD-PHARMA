@@ -80,7 +80,7 @@ $("checkoutForm").addEventListener("submit",async e=>{
    })),order_status:"new"
   });
   if(error)throw error;
-  const childRows=items.filter(x=>x.product_id).map(x=>({order_id:id,product_id:x.product_id,sku:x.sku,product_name:x.name,quantity:x.quantity}));
+  const childRows=items.map(x=>({order_id:id,product_id:x.product_id||null,sku:x.sku,product_name:x.name,quantity:x.quantity}));
   if(childRows.length){const child=await supabase.from("store_order_items").insert(childRows);if(child.error)console.warn("Order saved; child product rows need review:",child.error);}
   const msg=["EMD STORE — PRODUCT AVAILABILITY REQUEST","Reference: "+orderNo,"Business: "+d.business_name,"Contact: "+d.customer_name,"Mobile: "+d.customer_phone,"Email: "+(d.customer_email||"Not provided"),"Full address: "+fullAddress,"Selected products:",...items.map(x=>x.sku+" | "+x.name+" | "+x.molecule+" | "+x.dosage_form+" | Qty: "+x.quantity),"Note: "+(d.notes||"None"),"This is an enquiry only. Stock, price, licence eligibility, prescription requirements and any supply must be confirmed by EMD PHARMA."].join("\n");
   cart.clear();renderCart();form.reset();setCart(false);toast("Request "+orderNo+" saved. Opening WhatsApp…");
