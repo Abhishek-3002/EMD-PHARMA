@@ -17,13 +17,30 @@ const configs={
  audit:{table:"admin_audit_logs",select:"id,admin_id,action,entity_type,entity_id,details,created_at",search:["action","entity_type","entity_id"]}
 };
 function notice(message,isError=false){const n=$("notice");n.textContent=message;n.hidden=false;n.classList.toggle("error",isError);clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.hidden=true,5500);}
-async function adminProfile(id){const {data,error}=await supabase.from("profiles").select("id,role,email,full_name").eq("id",id).single();if(error||data?.role!=="admin")return null;return data;}
-function showApp(profile){user=profile;$("loginView").hidden=true;$("appView").hidden=false;$("adminEmail").textContent=profile.email||"Admin account";$("headerEmail").textContent=profile.email||"Admin";loadOverview();}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("loginEmail").value.trim().toLowerCase(),password=$("loginPassword").value,b=$("adminLogin");if(!email||!password)return;b.disabled=true;b.textContent="Checking secure login…";$("loginError").textContent="";try{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;const profile=await adminProfile(data.user.id);if(!profile){await supabase.auth.signOut();throw new Error("This account is not authorised for EMD Admin access.");}showApp(profile);}catch(err){$("loginError").textContent=err.message==="Invalid login credentials"?"Admin email or password is incorrect.":err.message||"Admin login failed.";}finally{b.disabled=false;b.textContent="Login to Admin Desk →";}});
-$("adminForgot").addEventListener("click",async()=>{const email=$("loginEmail").value.trim().toLowerCase(),b=$("adminForgot");$("loginError").textContent="";if(!email){$("loginError").textContent="Please enter emdpharmateam@gmail.com first.";return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$("loginError").textContent="Enter a valid admin email address.";return;}b.disabled=true;b.textContent="Sending reset link…";try{const {data,error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:"https://emd-pharma-admin.vercel.app/"});if(error)throw error;$("loginError").textContent="Password reset request accepted. Check Inbox and Spam for the EMD PHARMA reset email. If it does not arrive, SMTP delivery needs fixing.";}catch(err){$("loginError").textContent="Reset request failed: "+(err.message||"Please try again.")+(err.status?" (Code "+err.status+")":"");}finally{b.disabled=false;b.textContent="Forgot password?";}});
-$("adminResetForm").addEventListener("submit",async e=>{e.preventDefault();const p=$("adminNewPassword").value,c=$("adminConfirmPassword").value,b=e.currentTarget.querySelector('[type="submit"]');$("resetError").textContent="";if(p.length<8){$("resetError").textContent="Use at least 8 characters.";return;}if(p!==c){$("resetError").textContent="Passwords do not match.";return;}b.disabled=true;b.textContent="Updating password…";try{const {error}=await supabase.auth.updateUser({password:p});if(error)throw error;await supabase.auth.signOut();$("resetView").hidden=true;$("loginView").hidden=false;$("loginForm").reset();$("loginError").textContent="Password updated successfully. Please login with your new password.";}catch(err){$("resetError").textContent=err.message||"Password update failed. Open the latest reset link from your email again.";}finally{b.disabled=false;b.textContent="Save New Password →";}});
-supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){$("loginView").hidden=true;$("appView").hidden=true;$("resetView").hidden=false;$("resetError").textContent="";}});
-async function signOut(){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;$("loginForm").reset();$("loginError").textContent="";}
+async function adminProfile(id,email){
+ const verifiedEmail=String(email||"").trim().toLowerCase();
+ if(verifiedEmail!=="emdpharmateam@gmail.com")return null;
+ const {data,error}=await supabase.from("profiles").select("id,role,email,full_name").eq("id",id).single();
+ if(error||data?.role!=="admin"||String(data.email||"").trim().toLowerCase()!=="emdpharmateam@gmail.com")return null;
+ return data;
+}
+function showApp(profile){user=profile;$("loginView").hidden=true;$("appView").hidden=false;$("adminEmail").textContent=profile.email;$("headerEmail").textContent=profile.email;loadOverview();}
+function showLoginError(message){$("loginError").textContent=message;}
+$("googleLogin").addEventListener("click",async()=>{
+ const b=$("googleLogin");b.disabled=true;b.textContent="Connecting to Google…";showLoginError("");
+ try{
+  const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
+  if(error)throw error;
+ }catch(err){showLoginError(err.message||"Google sign-in could not start.");b.disabled=false;b.innerHTML='<span aria-hidden="true">G</span> Continue with Google';}
+});
+supabase.auth.onAuthStateChange(async(event,session)=>{
+ if(!session?.user)return;
+ if(event!=="SIGNED_IN"&&event!=="INITIAL_SESSION"&&event!=="TOKEN_REFRESHED")return;
+ const profile=await adminProfile(session.user.id,session.user.email);
+ if(!profile){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");return;}
+ showApp(profile);
+});
+async function signOut(){await supabase.auth.signOut();user=null;$("appView").hidden=true;$("loginView").hidden=false;$("loginError").textContent="";}
 $("logout").addEventListener("click",signOut);
 const views=Object.keys(titles);
 function switchView(name){if(!views.includes(name))return;currentView=name;document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===name+"View"));document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));$("pageTitle").textContent=titles[name];$("sidebar").classList.remove("open");if(name!=="overview")loadSection(name);}
@@ -121,5 +138,5 @@ $("showManualOrder").addEventListener("click",()=>{$("manualOrderForm").hidden=f
 $("cancelManualOrder").addEventListener("click",()=>{$("manualOrderForm").reset();$("manualOrderForm").hidden=true;});
 $("manualOrderForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries()),name=$("manualProductName").value.trim(),sku=$("manualProductSku").value.trim()||"MANUAL-"+Date.now().toString().slice(-6),qty=Number($("manualProductQty").value),mrp=Number($("manualProductMrp").value);if(!name||qty<=0||mrp<=0){notice("Enter product, quantity and exact MRP.",true);return;}const total=Number((mrp*.85*qty).toFixed(2)),id=crypto.randomUUID(),orderNo="EMD-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+Math.random().toString(36).slice(2,7).toUpperCase();const item={product_id:null,sku,name,quantity:qty,mrp,discount_percent:15,discounted_rate:Number((mrp*.85).toFixed(2)),line_total:total};try{const {error}=await supabase.from("store_orders").insert({id,order_number:orderNo,customer_id:null,customer_name:d.customer_name,customer_phone:d.customer_phone,delivery_address:d.delivery_address||"",notes:d.notes||"",items_json:[item],order_total:total,order_status:"new"});if(error)throw error;const child=await supabase.from("store_order_items").insert({order_id:id,product_id:null,sku,product_name:name,quantity:qty});if(child.error)console.warn("Order saved; item detail sync needs review",child.error);await audit("manual_order_create","store_orders",id,{order_number:orderNo});notice("Manual order saved: "+orderNo);f.reset();$("manualOrderForm").hidden=true;await loadSection("orders");await loadOverview();}catch(e){notice("Order could not be saved: "+e.message,true);}});
 async function loadCustomers(){return loadSection("customers");}
-(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){const profile=await adminProfile(session.user.id);if(profile)showApp(profile);else await supabase.auth.signOut();}})();
+(async()=>{const {data:{session}}=await supabase.auth.getSession();if(session?.user){const profile=await adminProfile(session.user.id,session.user.email);if(profile)showApp(profile);else{await supabase.auth.signOut();showLoginError("Access denied. Only emdpharmateam@gmail.com is authorised for EMD Admin Desk.");}}})();
 setInterval(()=>{if(user&&currentView==="overview")loadOverview();},60000);
