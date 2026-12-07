@@ -1,7 +1,7 @@
 import { supabase } from "./supabase-client.js";
 const $=id=>document.getElementById(id);
 const setMessage=(message,type="")=>{const el=$("supportMessage");el.textContent=message;el.className="support-message "+type;};
-const categories={order_help:"Order Help",delivery_help:"Delivery Help",payment_help:"Payment Help",return_exchange:"Return & Exchange",damaged_product:"Damaged Product",missing_items:"Missing Items",wrong_product:"Wrong Product",product_enquiry:"Product Enquiry",stock_enquiry:"Stock Enquiry",billing_help:"Invoice & GST",account_help:"Account Help",login_help:"Login & OTP",business_enquiry:"Business Enquiry",general_support:"Other Support"};
+const categories={order_help:"Order Help",delivery_help:"Delivery Help",payment_help:"Payment Help",return_exchange:"Return & Exchange",damaged_product:"Damaged Product",missing_items:"Missing Items",wrong_product:"Wrong Product",product_enquiry:"Product Enquiry",stock_enquiry:"Stock Enquiry",billing_help:"Invoice & GST",account_help:"Account Help",login_help:"Login & Password",business_enquiry:"Business Enquiry",general_support:"Other Support"};
 let currentUser=null;
 $("supportYear").textContent=new Date().getFullYear();
 $("sendOtpForm").addEventListener("submit",async e=>{e.preventDefault();const form=e.currentTarget;if(!form.reportValidity())return;const d=Object.fromEntries(new FormData(form).entries()),btn=form.querySelector("button[type=submit]");btn.disabled=true;btn.textContent="Signing in…";setMessage("");try{const {data,error}=await supabase.auth.signInWithPassword({email:String(d.email).trim().toLowerCase(),password:d.password});if(error)throw error;currentUser=data.user;await showTicketPanel();}catch(err){setMessage(err.message==="Invalid login credentials"?"Email or password is incorrect. If you are new, create an EMD account first.":err.message||"Login failed.");}finally{btn.disabled=false;btn.textContent="Login to Help Desk →";}});
@@ -50,7 +50,7 @@ async function loadTickets(){
  }
 }
 $("refreshTickets").addEventListener("click",loadTickets);
-$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;$("ticketPanel").hidden=true;$("authPanel").hidden=false;$("sendOtpForm").hidden=false;$("verifyOtpForm").hidden=true;$("ticketSuccess").hidden=true;setMessage("You have signed out.","success");});
+$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;$("ticketPanel").hidden=true;$("authPanel").hidden=false;$("sendOtpForm").hidden=false;$("sendOtpForm").reset();$("ticketSuccess").hidden=true;setMessage("You have signed out.","success");});
 $("copyTicketRef").addEventListener("click",async()=>{const ref=$("newTicketRef").textContent;try{await navigator.clipboard.writeText(ref);setMessage("Ticket ID copied.","success");}catch{setMessage("Please copy this ticket ID: "+ref);}});
 $("helpCategoryGrid").addEventListener("click",e=>{const btn=e.target.closest("[data-category]");if(!btn)return;$("ticketCategory").value=btn.dataset.category;$("create-ticket").scrollIntoView({behavior:"smooth"});});
 $("helpSearch").addEventListener("input",e=>{
@@ -74,7 +74,7 @@ const assistantReplies=[
  {keys:["wrong","incorrect"],answer:"Choose Wrong Product and share the item received and the item expected, along with your order reference."},
  {keys:["invoice","gst","bill","billing"],answer:"Choose Invoice & GST and include your invoice or order reference. The team will review your billing query."},
  {keys:["stock","available","availability","product"],answer:"For wholesale product availability, choose Product Enquiry or Stock Enquiry. Product supply and transactions are subject to applicable licences and approvals."},
- {keys:["login","otp","account","email"],answer:"Check that you entered the correct email and look in your spam folder. If the OTP still does not arrive, contact EMD on WhatsApp or call 8000540156."},
+ {keys:["login","otp","account","email"],answer:"Check that you entered the correct email and look in your spam folder. If your password reset email does not arrive, contact EMD on WhatsApp or call 8000540156."},
  {keys:["medical","dose","dosage","side effect","medicine advice"],answer:"This assistant cannot provide medical advice, dosage or treatment guidance. Please contact a qualified healthcare professional for medicine-related questions."}
 ];
 function appendBotMessage(text,isUser=false){
