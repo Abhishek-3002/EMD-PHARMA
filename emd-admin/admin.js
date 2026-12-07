@@ -33,6 +33,7 @@ $("googleLogin").addEventListener("click",async()=>{
   if(error)throw error;
  }catch(err){showLoginError(err.message||"Google sign-in could not start.");b.disabled=false;b.innerHTML='<span aria-hidden="true">G</span> Continue with Google';}
 });
+window.__emdAdminLoginReady=true;
 supabase.auth.onAuthStateChange((event,session)=>{
  if(!session?.user)return;
  if(event!=="SIGNED_IN"&&event!=="INITIAL_SESSION"&&event!=="TOKEN_REFRESHED")return;
