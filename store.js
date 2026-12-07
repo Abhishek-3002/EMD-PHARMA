@@ -69,11 +69,12 @@ $("checkoutForm").addEventListener("submit",async e=>{
  const orderNo="EMD-"+date+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
  $("submitRequest").disabled=true;$("submitRequest").textContent="Saving request…";
  const waTab=window.open("about:blank","_blank");if(waTab)waTab.opener=null;
+  const {data:{user:authUser}}=await supabase.auth.getUser();
  try{
   const fullAddress=[d.business_name,d.delivery_address,d.city,"PIN "+d.pin].filter(Boolean).join(", ");
   const {error}=await supabase.from("store_orders").insert({
-   id,order_number:orderNo,customer_id:null,customer_name:d.customer_name,
-   customer_email:d.customer_email||null,customer_phone:d.customer_phone,
+   id,order_number:orderNo,customer_id:authUser?.id||null,customer_name:d.customer_name,
+   customer_email:d.customer_email||authUser?.email||null,customer_phone:d.customer_phone,
    delivery_address:fullAddress,notes:d.notes||"",items_json:items.map(x=>({
     product_id:x.product_id,sku:x.sku,name:x.name,molecule:x.molecule,dosage_form:x.dosage_form,
     category:x.category,quantity:x.quantity,source:x.source
